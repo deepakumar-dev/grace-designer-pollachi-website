@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tailoring Classes in Pollachi | Grace Designer Pollachi</title>
+  <meta name="description" content="In-person women's tailoring classes in Pollachi taught by owner Mrs. Mariya B. Beginners and advanced learners, plus special Chudidhar and blouse stitching classes.">
+  <link rel="canonical" href="https://TO_CONFIRM.pages.dev/classes.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Grace Designer Pollachi">
+  <meta property="og:title" content="Tailoring Classes in Pollachi | Grace Designer Pollachi">
+  <meta property="og:description" content="Hands-on tailoring classes at the shop taught personally by Mrs. Mariya B. Contact us for class details, fees and batch timings.">
+  <meta property="og:url" content="https://TO_CONFIRM.pages.dev/classes.html">
+  <meta property="og:image" content="images/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="images/og-image.jpg">
+
+  <link rel="icon" href="images/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/site-data.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body data-page="classes">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container page-hero__inner">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Classes</span>
+        </nav>
+        <h1>Tailoring <em>Classes</em> in Pollachi</h1>
+        <p style="margin-inline:auto;color:var(--color-text-muted);" data-bind="classesIntro"></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container split-grid">
+        <div class="reveal is-visible">
+          <span class="section-head__kicker">In-Person Studio Training</span>
+          <h2>Hands-On Learning With <em>Mrs. Mariya B</em></h2>
+          <p>
+            Whether you are starting from the very basics or building stronger stitching skills, our classes focus on practical, in-person guidance right inside our Pollachi studio.
+          </p>
+
+          <div class="info-card" style="margin-top:1.25rem;">
+            <h3>What You Can Learn</h3>
+            <ul class="info-list" id="classes-tracks"></ul>
+          </div>
+
+          <div id="classes-photo-wrap" class="is-hidden" style="margin-top:1.5rem;"></div>
+        </div>
+
+        <div class="reveal is-visible">
+          <div class="info-card" style="margin-bottom:1.5rem;">
+            <h3>Class Overview</h3>
+            <ul class="info-list" id="classes-facts"></ul>
+          </div>
+
+          <div class="blush-band" style="padding:1.65rem;">
+            <h3 style="margin-bottom:0.5rem;">Fees &amp; Batch Timings</h3>
+            <p style="font-weight:600;color:var(--color-heading);margin-bottom:1rem;" data-bind="classesContactMessage"></p>
+            <div class="btn-group">
+              <a class="btn btn--primary" href="#" data-wa-link data-wa-message="Hello Grace Designer Pollachi, please share the tailoring class details, fees and batch timings.">Enquire on WhatsApp</a>
+              <a class="btn btn--secondary tabular-nums" href="#" data-phone-main data-keep-label="1">Call <span data-bind="mainPhone"></span></a>
+              <a class="btn btn--secondary tabular-nums" href="#" data-phone-secondary data-keep-label="1">Call <span data-bind="secondaryPhone"></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div data-stitch-divider></div>
+
+    <section class="section" aria-labelledby="class-enquiry-heading">
+      <div class="container">
+        <div class="section-head">
+          <div data-lotus-ornament></div>
+          <span class="section-head__kicker">Class Registration Enquiry</span>
+          <h2 id="class-enquiry-heading">Ask About <em>Upcoming Batches</em></h2>
+          <div class="section-head__rule" aria-hidden="true"></div>
+          <p class="section-head__subtitle">
+            Send your class enquiry below or send it directly on WhatsApp.
+          </p>
+        </div>
+
+        <div class="info-card" style="max-width:780px;margin-inline:auto;">
+          <form class="enquiry-form" data-enquiry-form data-default-type="Tailoring class" data-default-service="Beginners tailoring foundations" novalidate>
+            <input type="text" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="form-grid form-grid--2">
+              <div class="form-field">
+                <label class="form-label" for="class-name">Your Name *</label>
+                <input class="form-control" id="class-name" name="name" type="text" required autocomplete="name" placeholder="Enter your full name">
+                <span class="form-error" data-error-for="name" role="alert"></span>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="class-phone">Mobile Number (10 digits) *</label>
+                <input class="form-control tabular-nums" id="class-phone" name="phone" type="tel" inputmode="numeric" required autocomplete="tel" placeholder="10-digit mobile number">
+                <span class="form-error" data-error-for="phone" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-grid form-grid--2">
+              <div class="form-field">
+                <label class="form-label" for="class-type">Enquiry Type</label>
+                <select class="form-control" id="class-type" name="enquiry_type">
+                  <option value="Tailoring class">Tailoring class</option>
+                  <option value="Stitching order">Stitching order</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="class-service">Class or Service</label>
+                <select class="form-control" id="class-service" name="service"></select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="class-time">Preferred Time to Call</label>
+              <select class="form-control" id="class-time" name="preferred_time">
+                <option value="Anytime (8:30 AM – 8:00 PM)">Anytime (8:30 AM – 8:00 PM)</option>
+                <option value="Morning (8:30 AM – 12:30 PM)">Morning (8:30 AM – 12:30 PM)</option>
+                <option value="Afternoon (12:30 PM – 4:30 PM)">Afternoon (12:30 PM – 4:30 PM)</option>
+                <option value="Evening (4:30 PM – 8:00 PM)">Evening (4:30 PM – 8:00 PM)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="class-message">Message</label>
+              <textarea class="form-control" id="class-message" name="message" placeholder="Tell us whether you are looking for beginner, advanced, Chudidhar, or blouse stitching classes."></textarea>
+            </div>
+
+            <div class="form-status is-hidden" data-form-status aria-live="polite"></div>
+
+            <div class="btn-group">
+              <button type="submit" class="btn btn--primary">Send Class Enquiry</button>
+              <button type="button" class="btn btn--secondary" data-form-whatsapp-backup>Send this on WhatsApp instead</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>

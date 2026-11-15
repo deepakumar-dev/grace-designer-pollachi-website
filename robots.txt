@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://TO_CONFIRM.pages.dev/sitemap.xml

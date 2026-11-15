@@ -1,0 +1,6 @@
+{
+  "name": "Grace Designer Pollachi",
+  "description": "Boutique women's tailoring, Aari work, machine embroidery, and tailoring classes studio in Pollachi, Tamil Nadu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

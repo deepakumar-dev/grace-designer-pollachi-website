@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us | Grace Designer Pollachi — Mrs. Mariya B</title>
+  <meta name="description" content="Learn about Grace Designer Pollachi, established in 2026 and led by owner Mrs. Mariya B. Specialising in Aari work, machine embroidery, and women's tailoring in Pollachi.">
+  <link rel="canonical" href="https://TO_CONFIRM.pages.dev/about.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Grace Designer Pollachi">
+  <meta property="og:title" content="About Grace Designer Pollachi | Owner Mrs. Mariya B">
+  <meta property="og:description" content="Women's boutique tailoring studio in Pollachi specialising in Aari work and machine embroidery with professional finishing.">
+  <meta property="og:url" content="https://TO_CONFIRM.pages.dev/about.html">
+  <meta property="og:image" content="images/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="images/og-image.jpg">
+
+  <link rel="icon" href="images/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/site-data.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container page-hero__inner">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>About</span>
+        </nav>
+        <h1>About <em>Grace Designer</em> Pollachi</h1>
+        <p style="margin-inline:auto;color:var(--color-text-muted);">
+          Elegance Tailored for You — a women’s tailoring, Aari work, and tailoring classes studio in Pollachi, Tamil Nadu.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container split-grid">
+        <figure id="owner-photo-slot" style="margin:0;" class="reveal is-visible"></figure>
+
+        <div class="reveal is-visible">
+          <div class="about-logo-lockup" id="about-logo-lockup"></div>
+          <span class="section-head__kicker">Studio Story · Established 2026</span>
+          <h2>Craftsmanship Led by <em>Mrs. Mariya B</em></h2>
+          <p>
+            Grace Designer Pollachi is a new branch established in 2026, dedicated to thoughtful tailoring and professional finishing for women across Pollachi and Tamil Nadu.
+          </p>
+          <p>
+            Led personally by owner and lead designer <strong data-bind="ownerName">Mrs. Mariya B</strong>, the studio brings personal attention to every measurement, cut, and stitch.
+          </p>
+          <p id="owner-experience-slot" class="is-hidden" style="font-weight:600;color:var(--color-heading);"></p>
+
+          <div class="info-card" style="margin-top:1.35rem;">
+            <h3>Our Speciality &amp; Who We Serve</h3>
+            <ul class="info-list">
+              <li class="info-list__item">
+                <span class="info-list__icon" aria-hidden="true">&#10022;</span>
+                <div>
+                  <strong>Speciality:</strong>
+                  <span data-bind="speciality"></span>
+                </div>
+              </li>
+              <li class="info-list__item">
+                <span class="info-list__icon" aria-hidden="true">&#10022;</span>
+                <div>
+                  <strong>Who we serve:</strong>
+                  <span data-bind="customersServed"></span>
+                </div>
+              </li>
+              <li class="info-list__item">
+                <span class="info-list__icon" aria-hidden="true">&#10022;</span>
+                <div>
+                  <strong>Pickup &amp; courier:</strong>
+                  <span data-bind="serviceArea"></span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Shop Strip (Hidden automatically while all 5 shopPhotos are empty) -->
+    <section class="section section--compact" id="our-shop-section" aria-labelledby="our-shop-heading">
+      <div class="container">
+        <div class="section-head">
+          <div data-lotus-ornament></div>
+          <h2 id="our-shop-heading">Our <em>Shop</em></h2>
+          <div class="section-head__rule" aria-hidden="true"></div>
+        </div>
+        <div class="cards-grid cards-grid--3" id="our-shop-grid"></div>
+      </div>
+    </section>
+
+    <div data-stitch-divider></div>
+
+    <section class="section" aria-labelledby="about-locations-heading">
+      <div class="container">
+        <div class="section-head">
+          <div data-lotus-ornament></div>
+          <span class="section-head__kicker">Pollachi Presence</span>
+          <h2 id="about-locations-heading">Our <em>Locations</em></h2>
+          <div class="section-head__rule" aria-hidden="true"></div>
+          <p class="section-head__subtitle">
+            Walk-ins are welcome with no appointment needed. Visit any of our Pollachi branches or message us on WhatsApp before coming.
+          </p>
+        </div>
+
+        <div class="locations-strip" data-locations-strip></div>
+
+        <div class="btn-group" style="justify-content:center;margin-top:2rem;">
+          <a class="btn btn--primary" href="#" data-wa-link>Enquire on WhatsApp</a>
+          <a class="btn btn--secondary" href="contact.html">Contact &amp; Opening Hours</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>
