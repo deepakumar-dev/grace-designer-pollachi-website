@@ -305,7 +305,12 @@
       drawer.setAttribute("role", "dialog");
       drawer.setAttribute("aria-modal", "true");
       drawer.setAttribute("aria-label", "Navigation menu");
+      drawer.setAttribute("aria-hidden", "true");
+      drawer.inert = true;
       document.body.appendChild(drawer);
+    } else if (!drawer.classList.contains("is-open")) {
+      drawer.setAttribute("aria-hidden", "true");
+      drawer.inert = true;
     }
 
     drawer.innerHTML =
@@ -354,27 +359,43 @@
 
     const openBtn = document.getElementById("menu-toggle-btn");
     const closeBtns = drawer.querySelectorAll("[data-drawer-close]");
+    const drawerNavLinks = drawer.querySelectorAll(".mobile-drawer__link");
 
     function openDrawer() {
       drawer.classList.add("is-open");
+      drawer.setAttribute("aria-hidden", "false");
+      drawer.inert = false;
+      document.body.style.overflow = "hidden";
       openBtn.setAttribute("aria-expanded", "true");
       const firstClose = drawer.querySelector(".mobile-drawer__close");
       if (firstClose) firstClose.focus();
     }
 
-    function closeDrawer() {
+    function closeDrawer(restoreFocus) {
       drawer.classList.remove("is-open");
+      drawer.setAttribute("aria-hidden", "true");
+      drawer.inert = true;
+      document.body.style.overflow = "";
       openBtn.setAttribute("aria-expanded", "false");
-      openBtn.focus();
+      if (restoreFocus !== false && openBtn) {
+        openBtn.focus();
+      }
     }
 
     openBtn.addEventListener("click", openDrawer);
     closeBtns.forEach(function (btn) {
-      btn.addEventListener("click", closeDrawer);
+      btn.addEventListener("click", function () {
+        closeDrawer(true);
+      });
+    });
+    drawerNavLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        closeDrawer(false);
+      });
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && drawer.classList.contains("is-open")) {
-        closeDrawer();
+        closeDrawer(true);
       }
     });
   }
@@ -2163,15 +2184,17 @@
     }
 
     function openEnquiryModal(trigger) {
-      lastTrigger = trigger || document.activeElement;
-
-      // Close mobile drawer if trigger originated from inside it
+      // Close mobile drawer if trigger originated from inside it and restore focus to menu button
       const drawer = document.getElementById("mobile-drawer");
       const menuBtn = document.getElementById("menu-toggle-btn");
+      const fromDrawer = Boolean(drawer && trigger && drawer.contains(trigger));
       if (drawer && drawer.classList.contains("is-open")) {
         drawer.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+        drawer.inert = true;
         if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
       }
+      lastTrigger = fromDrawer ? menuBtn || null : trigger || document.activeElement;
 
       if (modalForm) {
         modalForm.reset();
