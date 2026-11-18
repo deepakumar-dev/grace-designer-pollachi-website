@@ -67,11 +67,12 @@
       .replace(/'/g, "&#39;");
   }
 
-  function buildWhatsAppUrl(message) {
+  function buildWhatsAppUrl(message, waNumber) {
     const text = message || DATA.defaultWhatsAppMessage;
+    const phone = waNumber || DATA.phones.main.wa;
     return (
       "https://wa.me/" +
-      DATA.phones.main.wa +
+      phone +
       "?text=" +
       encodeURIComponent(text)
     );
@@ -230,10 +231,13 @@
     if (!headerHost) return;
 
     const currentPage = document.body.dataset.page || "";
-    const navLinksHtml = NAV_ITEMS.map(function (item) {
+    const navLinksHtml = NAV_ITEMS.map(function (item, idx) {
       const isCurrent = item.page === currentPage ? ' aria-current="page"' : "";
+      const ctaClass = idx === NAV_ITEMS.length - 1 ? " site-nav__link--cta" : "";
       return (
-        '<a class="site-nav__link" href="' +
+        '<a class="site-nav__link' +
+        ctaClass +
+        '" href="' +
         item.href +
         '"' +
         isCurrent +
@@ -256,8 +260,6 @@
       );
     }).join("");
 
-    const waUrl = buildWhatsAppUrl();
-
     headerHost.className = "site-header";
     headerHost.innerHTML =
       '<div class="container site-header__inner">' +
@@ -268,21 +270,16 @@
       escapeHtml(DATA.logo.header) +
       '" alt="' +
       escapeHtml(DATA.logo.alt) +
-      '" width="44" height="44" data-header-logo="1">' +
-      '    <span class="brand-link__wordmark" data-header-wordmark="1">' +
-      escapeHtml(DATA.businessName) +
-      "</span>" +
+      '" width="48" height="48" data-header-logo="1">' +
+      '    <span class="brand-link__text" data-header-wordmark="1">' +
+      '      <span class="brand-link__wordmark">Grace Designer</span>' +
+      '      <span class="brand-link__sub">Pollachi</span>' +
+      "    </span>" +
       "  </a>" +
       '  <nav class="site-nav" aria-label="Primary navigation">' +
       navLinksHtml +
       "  </nav>" +
       '  <div class="site-header__actions">' +
-      '    <a class="btn btn--primary btn--sm header-wa-btn" href="' +
-      waUrl +
-      '" target="_blank" rel="noopener noreferrer">' +
-      ICONS.whatsapp +
-      "      <span>Enquire on WhatsApp</span>" +
-      "    </a>" +
       '    <button type="button" class="menu-toggle" id="menu-toggle-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">' +
       ICONS.menu +
       "    </button>" +
@@ -315,9 +312,16 @@
       '<div class="mobile-drawer__backdrop" data-drawer-close="1"></div>' +
       '<div class="mobile-drawer__panel">' +
       '  <div class="mobile-drawer__head">' +
-      '    <span class="brand-link__wordmark">' +
+      '    <span class="mobile-drawer__brand">' +
+      '      <img class="brand-link__img brand-link__img--sm" src="' +
+      escapeHtml(DATA.logo.header) +
+      '" alt="' +
+      escapeHtml(DATA.logo.alt) +
+      '" width="40" height="40">' +
+      '      <span class="brand-link__wordmark">' +
       escapeHtml(DATA.businessName) +
       "</span>" +
+      "    </span>" +
       '    <button type="button" class="mobile-drawer__close" data-drawer-close="1" aria-label="Close navigation menu">' +
       ICONS.close +
       "    </button>" +
@@ -326,12 +330,9 @@
       mobileLinksHtml +
       "  </nav>" +
       '  <div class="mobile-drawer__footer">' +
-      '    <a class="btn btn--primary" href="' +
-      waUrl +
-      '" target="_blank" rel="noopener noreferrer">' +
-      ICONS.whatsapp +
-      "      <span>Enquire on WhatsApp</span>" +
-      "    </a>" +
+      '    <button type="button" class="btn btn--primary" data-open-enquiry-modal="1">' +
+      "      <span>Send Enquiry</span>" +
+      "    </button>" +
       '    <a class="btn btn--secondary" href="tel:' +
       DATA.phones.main.tel +
       '">' +
@@ -420,7 +421,7 @@
       escapeHtml(DATA.logo.header) +
       '" alt="' +
       escapeHtml(DATA.logo.alt) +
-      '" width="46" height="46" loading="lazy" decoding="async" data-footer-logo="1">' +
+      '" width="64" height="64" loading="lazy" decoding="async" data-footer-logo="1">' +
       '        <h2 class="footer-col__title">' +
       escapeHtml(DATA.businessName) +
       "</h2>" +
@@ -438,19 +439,28 @@
       "    <div>" +
       '      <h2 class="footer-col__title">Contact numbers</h2>' +
       '      <ul class="footer-list">' +
-      '        <li>Main: <a class="tabular-nums" href="tel:' +
+      '        <li class="phone-inline-row">Main: <a class="tabular-nums" href="tel:' +
       DATA.phones.main.tel +
       '">' +
       escapeHtml(DATA.phones.main.display) +
+      '</a> <a class="phone-wa-icon phone-wa-icon--light" href="' +
+      buildWhatsAppUrl(undefined, DATA.phones.main.wa) +
+      '" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp with main number ' +
+      escapeHtml(DATA.phones.main.display) +
+      '" title="WhatsApp">' +
+      ICONS.whatsapp +
       "</a></li>" +
-      '        <li>Secondary: <a class="tabular-nums" href="tel:' +
+      '        <li class="phone-inline-row">Secondary: <a class="tabular-nums" href="tel:' +
       DATA.phones.secondary.tel +
       '">' +
       escapeHtml(DATA.phones.secondary.display) +
+      '</a> <a class="phone-wa-icon phone-wa-icon--light" href="' +
+      buildWhatsAppUrl(undefined, DATA.phones.secondary.wa) +
+      '" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp with secondary number ' +
+      escapeHtml(DATA.phones.secondary.display) +
+      '" title="WhatsApp">' +
+      ICONS.whatsapp +
       "</a></li>" +
-      '        <li><a href="' +
-      buildWhatsAppUrl() +
-      '" target="_blank" rel="noopener noreferrer">WhatsApp Enquiry</a></li>' +
       "      </ul>" +
       "    </div>" +
       "    <div>" +
@@ -638,6 +648,20 @@
       if (!el.dataset.keepLabel) el.textContent = DATA.phones.secondary.display;
     });
 
+    // Small WhatsApp icon links next to phone numbers (Contact page)
+    document.querySelectorAll("[data-wa-main]").forEach(function (el) {
+      el.setAttribute("href", buildWhatsAppUrl(undefined, DATA.phones.main.wa));
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener noreferrer");
+      el.innerHTML = ICONS.whatsapp;
+    });
+    document.querySelectorAll("[data-wa-secondary]").forEach(function (el) {
+      el.setAttribute("href", buildWhatsAppUrl(undefined, DATA.phones.secondary.wa));
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener noreferrer");
+      el.innerHTML = ICONS.whatsapp;
+    });
+
     // Social links
     document.querySelectorAll("[data-social-instagram]").forEach(function (el) {
       el.setAttribute("href", DATA.social.instagram);
@@ -697,15 +721,6 @@
   function renderServiceCards(host, items) {
     host.innerHTML = items
       .map(function (service) {
-        const waMsg =
-          "Hello " +
-          DATA.businessName +
-          ", I would like to enquire about " +
-          service.name +
-          " (starting from " +
-          service.priceDisplay +
-          "). Please share the details.";
-
         const mediaHtml = service.photo
           ? '<div class="service-card__media">' +
             renderPhotoSlotMarkup({
@@ -738,12 +753,11 @@
           escapeHtml(service.description) +
           "</p>" +
           '  <div class="service-card__foot">' +
-          '    <a class="btn btn--secondary btn--sm" href="' +
-          buildWhatsAppUrl(waMsg) +
-          '" target="_blank" rel="noopener noreferrer">' +
-          ICONS.whatsapp +
+          '    <button type="button" class="btn btn--secondary btn--sm" data-open-enquiry-modal="1" data-enquiry-type="Stitching order" data-enquiry-service="' +
+          escapeHtml(service.name) +
+          '">' +
           "      <span>Enquire about this</span>" +
-          "    </a>" +
+          "    </button>" +
           "  </div>" +
           "</article>"
         );
@@ -756,14 +770,7 @@
   function renderShopCollection(host) {
     host.innerHTML = DATA.shopCollection
       .map(function (item) {
-        const waMsg =
-          "Hello " +
-          DATA.businessName +
-          ", I would like to enquire about " +
-          item.name +
-          " (starting from " +
-          item.priceDisplay +
-          ") in your shop collection.";
+        const selectValue = "Shop: " + item.name;
         return (
           '<article class="service-card reveal">' +
           '  <div class="service-card__top">' +
@@ -781,12 +788,11 @@
           escapeHtml(item.description) +
           "</p>" +
           '  <div class="service-card__foot">' +
-          '    <a class="btn btn--secondary btn--sm" href="' +
-          buildWhatsAppUrl(waMsg) +
-          '" target="_blank" rel="noopener noreferrer">' +
-          ICONS.whatsapp +
-          "      <span>Enquire on WhatsApp</span>" +
-          "    </a>" +
+          '    <button type="button" class="btn btn--secondary btn--sm" data-open-enquiry-modal="1" data-enquiry-type="Stitching order" data-enquiry-service="' +
+          escapeHtml(selectValue) +
+          '">' +
+          "      <span>Enquire about this</span>" +
+          "    </button>" +
           "  </div>" +
           "</article>"
         );
@@ -820,18 +826,33 @@
   // Render Hero Media Frame & Overlapping Circular Logo
   function initHero() {
     const heroPhotoHost = document.getElementById("hero-photo-slot");
+    const frameWrap = heroPhotoHost
+      ? heroPhotoHost.closest(".hero__frame-wrap")
+      : document.querySelector(".hero__frame-wrap");
+    const hasHeroPhoto = Boolean(
+      DATA.heroPhoto && typeof DATA.heroPhoto.file === "string" && DATA.heroPhoto.file.trim()
+    );
+
+    if (frameWrap) {
+      frameWrap.classList.toggle("hero__frame-wrap--logo-only", !hasHeroPhoto);
+    }
+
     if (heroPhotoHost) {
-      heroPhotoHost.innerHTML = renderPhotoSlotMarkup({
-        file: DATA.heroPhoto.file,
-        alt: DATA.heroPhoto.alt,
-        width: DATA.heroPhoto.width,
-        height: DATA.heroPhoto.height,
-        aspectClass: "photo-slot--hero",
-        icon: "dress",
-        title: "Studio Craftsmanship",
-        eager: true
-      });
-      attachImageFallbacks(heroPhotoHost);
+      if (hasHeroPhoto) {
+        heroPhotoHost.innerHTML = renderPhotoSlotMarkup({
+          file: DATA.heroPhoto.file,
+          alt: DATA.heroPhoto.alt,
+          width: DATA.heroPhoto.width,
+          height: DATA.heroPhoto.height,
+          aspectClass: "photo-slot--hero",
+          icon: "dress",
+          title: "Studio Craftsmanship",
+          eager: true
+        });
+        attachImageFallbacks(heroPhotoHost);
+      } else {
+        heroPhotoHost.innerHTML = "";
+      }
     }
 
     const logoBadge = document.getElementById("hero-logo-badge");
@@ -841,7 +862,7 @@
         escapeHtml(DATA.logo.full) +
         '" alt="' +
         escapeHtml(DATA.logo.alt) +
-        '" width="104" height="104">';
+        '" width="208" height="208">';
       const img = logoBadge.querySelector("img");
       img.addEventListener("error", function () {
         logoBadge.innerHTML =
@@ -853,6 +874,429 @@
     const sprigBottom = document.getElementById("hero-sprig-bottom");
     if (sprigTop) sprigTop.innerHTML = ICONS.sprig;
     if (sprigBottom) sprigBottom.innerHTML = ICONS.sprig;
+  }
+
+  // Global Site-Wide Page Video Background Controller (Inner Pages)
+  let siteVideoController = null;
+
+  function initSiteVideoBackground() {
+    const page = document.body.dataset.page || "home";
+    // Home renders a dedicated playing video inside every section band.
+    if (page === "home") return;
+
+    const PAGE_MEDIA_MAP = {
+      services: { video: DATA.craftVideo, poster: DATA.craftPoster },
+      "custom-orders": { video: DATA.craftVideo, poster: DATA.craftPoster },
+      classes: { video: DATA.classesVideo, poster: DATA.classesPoster },
+      about: { video: DATA.ctaVideo, poster: DATA.ctaPoster },
+      contact: { video: DATA.ctaVideo, poster: DATA.ctaPoster }
+    };
+
+    const chosen = PAGE_MEDIA_MAP[page] || {
+      video: DATA.heroVideo,
+      poster: DATA.heroVideoPoster
+    };
+    const videoSrc = typeof chosen.video === "string" ? chosen.video.trim() : "";
+    const posterSrc = typeof chosen.poster === "string" ? chosen.poster.trim() : "";
+
+    if (!videoSrc && !posterSrc) return;
+
+    const reducedMotionQuery = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+
+    function isPosterOnly() {
+      const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const saveData = Boolean(connection && connection.saveData);
+      const prefersReduced = reducedMotionQuery ? reducedMotionQuery.matches : false;
+      return prefersReduced || saveData;
+    }
+
+    const host = document.createElement("div");
+    host.className = "site-video-bg";
+    host.setAttribute("aria-hidden", "true");
+    document.body.prepend(host);
+
+    if (posterSrc) {
+      const posterImg = document.createElement("img");
+      posterImg.className = "site-video-bg__poster";
+      posterImg.alt = "";
+      posterImg.setAttribute("aria-hidden", "true");
+      posterImg.decoding = "async";
+      posterImg.addEventListener("error", function () {
+        if (posterImg.parentNode) posterImg.parentNode.removeChild(posterImg);
+      });
+      posterImg.src = posterSrc;
+      host.appendChild(posterImg);
+    }
+
+    let video = null;
+    let bandActive = false;
+
+    function syncPlayback() {
+      if (!video) return;
+      if (document.hidden || isPosterOnly() || bandActive) {
+        if (!video.paused) video.pause();
+      } else if (video.paused) {
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(function () {});
+        }
+      }
+    }
+
+    function ensureVideo() {
+      if (video || !videoSrc || isPosterOnly()) return;
+      video = document.createElement("video");
+      video.className = "site-video-bg__media";
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.setAttribute("muted", "");
+      video.setAttribute("loop", "");
+      video.setAttribute("autoplay", "");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("preload", "auto");
+      video.setAttribute("aria-hidden", "true");
+
+      video.addEventListener("canplay", syncPlayback);
+      video.addEventListener("playing", function () {
+        host.classList.add("is-video-playing");
+      });
+      video.addEventListener("pause", function () {
+        if (document.hidden || isPosterOnly()) {
+          host.classList.remove("is-video-playing");
+        }
+      });
+      video.addEventListener("error", function () {
+        host.classList.remove("is-video-playing");
+        if (video && video.parentNode) video.parentNode.removeChild(video);
+        video = null;
+      });
+
+      video.src = videoSrc;
+      host.appendChild(video);
+      syncPlayback();
+    }
+
+    ensureVideo();
+
+    document.addEventListener("visibilitychange", syncPlayback);
+    function handleEnvChange() {
+      ensureVideo();
+      syncPlayback();
+    }
+    if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === "function") {
+      reducedMotionQuery.addEventListener("change", handleEnvChange);
+    }
+
+    siteVideoController = {
+      setBandActive: function (active) {
+        bandActive = Boolean(active);
+        syncPlayback();
+      }
+    };
+  }
+
+  // Full-Width Decorative Video Bands (All Home Sections Cycling the 4 Studio Videos)
+  function initVideoBands() {
+    const bandEls = Array.prototype.slice.call(document.querySelectorAll("[data-video-band]"));
+    if (!bandEls.length) return;
+
+    const reducedMotionQuery = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+
+    function isPosterOnlyMode() {
+      const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const saveData = Boolean(connection && connection.saveData);
+      const prefersReduced = reducedMotionQuery ? reducedMotionQuery.matches : false;
+      return prefersReduced || saveData;
+    }
+
+    const heroV = typeof DATA.heroVideo === "string" ? DATA.heroVideo.trim() : "";
+    const heroP = typeof DATA.heroVideoPoster === "string" ? DATA.heroVideoPoster.trim() : "";
+    const craftV = typeof DATA.craftVideo === "string" ? DATA.craftVideo.trim() : "";
+    const craftP = typeof DATA.craftPoster === "string" ? DATA.craftPoster.trim() : "";
+    const classesV = typeof DATA.classesVideo === "string" ? DATA.classesVideo.trim() : "";
+    const classesP = typeof DATA.classesPoster === "string" ? DATA.classesPoster.trim() : "";
+    const ctaV = typeof DATA.ctaVideo === "string" ? DATA.ctaVideo.trim() : "";
+    const ctaP = typeof DATA.ctaPoster === "string" ? DATA.ctaPoster.trim() : "";
+
+    const BAND_CONFIG = {
+      hero: { video: heroV, poster: heroP },
+      services: { video: craftV, poster: craftP },
+      process: { video: ctaV, poster: ctaP },
+      craft: { video: craftV, poster: craftP },
+      lookbook: { video: classesV, poster: classesP },
+      classes: { video: classesV, poster: classesP },
+      shop: { video: heroV, poster: heroP },
+      social: { video: craftV, poster: craftP },
+      reviews: { video: classesV, poster: classesP },
+      cta: { video: ctaV, poster: ctaP }
+    };
+
+    const entries = [];
+
+    function updateBandFallbackState(entry) {
+      const posterOnly = isPosterOnlyMode();
+      let useFallback = false;
+
+      if (posterOnly) {
+        useFallback = entry.posterState === "none" || entry.posterState === "error";
+      } else if (entry.videoState === "error") {
+        useFallback = true;
+      } else if (entry.videoState === "none") {
+        useFallback = entry.posterState === "none" || entry.posterState === "error";
+      } else if (entry.posterState === "error" && entry.videoState !== "ready") {
+        useFallback = true;
+      }
+
+      entry.section.classList.toggle("video-band--fallback", useFallback);
+    }
+
+    function ensureVideoElement(entry) {
+      if (entry.video || !entry.videoSrc || entry.videoState === "error" || isPosterOnlyMode()) {
+        return;
+      }
+
+      const video = document.createElement("video");
+      video.className = "video-band__media";
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.setAttribute("muted", "");
+      video.setAttribute("loop", "");
+      video.setAttribute("autoplay", "");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("preload", entry.key === "hero" ? "auto" : "metadata");
+      video.setAttribute("aria-hidden", "true");
+
+      video.addEventListener("loadeddata", function () {
+        entry.videoState = "ready";
+        entry.section.classList.add("is-video-playing");
+        updateBandFallbackState(entry);
+      });
+
+      video.addEventListener("canplay", function () {
+        entry.videoState = "ready";
+        entry.section.classList.add("is-video-playing");
+        updateBandFallbackState(entry);
+        reconcileActiveVideo();
+      });
+
+      video.addEventListener("playing", function () {
+        entry.section.classList.add("is-video-playing");
+      });
+
+      video.addEventListener("pause", function () {
+        if (document.hidden || isPosterOnlyMode()) {
+          entry.section.classList.remove("is-video-playing");
+        }
+      });
+
+      video.addEventListener("error", function () {
+        entry.videoState = "error";
+        entry.inView = false;
+        entry.section.classList.remove("is-video-playing");
+        if (video.parentNode) video.parentNode.removeChild(video);
+        entry.video = null;
+        updateBandFallbackState(entry);
+        reconcileActiveVideo();
+      });
+
+      entry.video = video;
+      entry.bgHost.insertBefore(video, entry.overlayEl);
+    }
+
+    function loadVideoSourceIfNear(entry) {
+      if (!entry.videoSrc || entry.videoState === "error" || isPosterOnlyMode()) return;
+      ensureVideoElement(entry);
+      if (!entry.video || entry.videoLoaded) return;
+      entry.videoLoaded = true;
+      entry.video.setAttribute("preload", entry.key === "hero" ? "auto" : "metadata");
+      entry.video.src = entry.videoSrc;
+      if (typeof entry.video.load === "function") {
+        entry.video.load();
+      }
+    }
+
+    function pauseEntry(entry) {
+      if (entry.video && !entry.video.paused) {
+        entry.video.pause();
+      }
+    }
+
+    function playEntry(entry) {
+      if (!entry.video || entry.videoState === "error") return;
+      if (!entry.videoLoaded) {
+        loadVideoSourceIfNear(entry);
+      }
+      if (entry.video.paused) {
+        const playPromise = entry.video.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(function () {});
+        }
+      }
+    }
+
+    function reconcileActiveVideo() {
+      const posterOnly = isPosterOnlyMode();
+      const hidden = Boolean(document.hidden);
+
+      if (posterOnly || hidden) {
+        entries.forEach(pauseEntry);
+        if (siteVideoController) siteVideoController.setBandActive(false);
+        return;
+      }
+
+      let anyPlaying = false;
+      entries.forEach(function (entry) {
+        if (entry.inView && entry.videoSrc && entry.videoState !== "error") {
+          anyPlaying = true;
+          playEntry(entry);
+        } else {
+          pauseEntry(entry);
+        }
+      });
+
+      if (siteVideoController) siteVideoController.setBandActive(anyPlaying);
+    }
+
+    bandEls.forEach(function (section) {
+      const key = section.getAttribute("data-video-band") || "";
+      const config = BAND_CONFIG[key] || { video: "", poster: "" };
+      const bgHost = section.querySelector(".video-band__bg");
+      const fallbackIcon = section.querySelector(".video-band__fallback-icon");
+      if (!bgHost) return;
+
+      if (fallbackIcon) {
+        fallbackIcon.innerHTML = ICONS.needle;
+      }
+
+      const overlayEl = document.createElement("div");
+      overlayEl.className = "video-band__overlay";
+      bgHost.appendChild(overlayEl);
+
+      const entry = {
+        key: key,
+        section: section,
+        bgHost: bgHost,
+        overlayEl: overlayEl,
+        videoSrc: config.video,
+        posterSrc: config.poster,
+        posterEl: null,
+        posterState: config.poster ? "loading" : "none",
+        video: null,
+        videoLoaded: false,
+        videoState: config.video ? "idle" : "none",
+        nearViewport: key === "hero",
+        inView: key === "hero",
+        ratio: 0
+      };
+
+      if (config.poster) {
+        const posterImg = document.createElement("img");
+        posterImg.className = "video-band__poster";
+        posterImg.alt = "";
+        posterImg.setAttribute("aria-hidden", "true");
+        posterImg.loading = key === "hero" ? "eager" : "lazy";
+        posterImg.decoding = "async";
+        posterImg.addEventListener("load", function () {
+          entry.posterState = "ok";
+          updateBandFallbackState(entry);
+        });
+        posterImg.addEventListener("error", function () {
+          entry.posterState = "error";
+          if (posterImg.parentNode) posterImg.parentNode.removeChild(posterImg);
+          entry.posterEl = null;
+          updateBandFallbackState(entry);
+        });
+        posterImg.src = config.poster;
+        entry.posterEl = posterImg;
+        bgHost.insertBefore(posterImg, overlayEl);
+      }
+
+      if (!isPosterOnlyMode() && entry.videoSrc) {
+        ensureVideoElement(entry);
+        if (key === "hero") {
+          loadVideoSourceIfNear(entry);
+        }
+      }
+
+      updateBandFallbackState(entry);
+      entries.push(entry);
+    });
+
+    if ("IntersectionObserver" in window) {
+      const preloadObserver = new IntersectionObserver(
+        function (ioEntries) {
+          ioEntries.forEach(function (ioEntry) {
+            if (!ioEntry.isIntersecting) return;
+            const match = entries.find(function (e) {
+              return e.section === ioEntry.target;
+            });
+            if (match) {
+              match.nearViewport = true;
+              loadVideoSourceIfNear(match);
+              preloadObserver.unobserve(match.section);
+            }
+          });
+        },
+        { rootMargin: "420px 0px", threshold: 0 }
+      );
+
+      const playbackObserver = new IntersectionObserver(
+        function (ioEntries) {
+          ioEntries.forEach(function (ioEntry) {
+            const match = entries.find(function (e) {
+              return e.section === ioEntry.target;
+            });
+            if (!match) return;
+            match.inView = ioEntry.isIntersecting;
+            match.ratio = ioEntry.intersectionRatio;
+            if (match.inView) {
+              match.nearViewport = true;
+              loadVideoSourceIfNear(match);
+            }
+          });
+          reconcileActiveVideo();
+        },
+        { threshold: [0, 0.05, 0.25] }
+      );
+
+      entries.forEach(function (entry) {
+        preloadObserver.observe(entry.section);
+        playbackObserver.observe(entry.section);
+      });
+    } else {
+      entries.forEach(function (entry) {
+        entry.nearViewport = true;
+        entry.inView = true;
+        loadVideoSourceIfNear(entry);
+      });
+    }
+
+    reconcileActiveVideo();
+    document.addEventListener("visibilitychange", reconcileActiveVideo);
+
+    function handleEnvironmentChange() {
+      entries.forEach(function (entry) {
+        if (!isPosterOnlyMode() && entry.nearViewport) {
+          loadVideoSourceIfNear(entry);
+        }
+        updateBandFallbackState(entry);
+      });
+      reconcileActiveVideo();
+    }
+
+    if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === "function") {
+      reducedMotionQuery.addEventListener("change", handleEnvironmentChange);
+    }
   }
 
   // Render About Page Photo Slots & Conditional Experience
@@ -882,7 +1326,15 @@
         escapeHtml(DATA.logo.full) +
         '" alt="' +
         escapeHtml(DATA.logo.alt) +
-        '" width="84" height="84" loading="lazy" decoding="async">';
+        '" width="108" height="108" loading="lazy" decoding="async">' +
+        '<div class="about-logo-lockup__meta">' +
+        '  <span class="about-logo-lockup__title">' +
+        escapeHtml(DATA.businessName) +
+        "</span>" +
+        '  <span class="about-logo-lockup__tag">' +
+        escapeHtml(DATA.tagline) +
+        "</span>" +
+        "</div>";
       const aboutLogoImg = aboutLogoHost.querySelector("img");
       if (aboutLogoImg) {
         aboutLogoImg.addEventListener("error", function () {
@@ -934,9 +1386,11 @@
           return (
             '<li class="info-list__item"><span class="info-list__icon">' +
             ICONS.check +
-            "</span><span>" +
+            '</span><div class="class-track-item"><span>' +
             escapeHtml(item) +
-            "</span></li>"
+            '</span><button type="button" class="btn btn--secondary btn--sm" data-open-enquiry-modal="1" data-enquiry-type="Tailoring class" data-enquiry-service="' +
+            escapeHtml(item) +
+            '">Join a class</button></div></li>'
           );
         })
         .join("");
@@ -1328,11 +1782,7 @@
 
     if (links.length === 0) {
       host.innerHTML =
-        '<a class="btn btn--primary" href="' +
-        buildWhatsAppUrl("Hello Grace Designer Pollachi, I would like to share my experience with your studio.") +
-        '" target="_blank" rel="noopener noreferrer">' +
-        ICONS.whatsapp +
-        "<span>Tell us on WhatsApp</span></a>";
+        '<button type="button" class="btn btn--primary" data-open-enquiry-modal="1" data-enquiry-type="Other">Send Feedback</button>';
     } else {
       host.innerHTML = '<div class="btn-group" style="justify-content:center;">' + links.join("") + "</div>";
     }
@@ -1389,205 +1839,425 @@
     }
   }
 
-  // Initialize Enquiry Form (Contact & Classes Pages)
-  function initEnquiryForms() {
-    document.querySelectorAll("[data-enquiry-form]").forEach(function (form) {
-      const serviceSelect = form.querySelector('select[name="service"]');
-      if (serviceSelect) {
-        const serviceOptions = DATA.services
-          .map(function (s) {
-            return '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + " (from " + escapeHtml(s.priceDisplay) + ")</option>";
-          })
-          .join("");
-        const classOptions = DATA.classes.highlights
-          .map(function (c) {
-            return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + "</option>";
-          })
-          .join("");
-        const shopOptions = DATA.shopCollection
-          .map(function (item) {
-            return '<option value="Shop: ' + escapeHtml(item.name) + '">Shop: ' + escapeHtml(item.name) + " (from " + escapeHtml(item.priceDisplay) + ")</option>";
-          })
-          .join("");
-
-        serviceSelect.innerHTML =
-          '<option value="">Select a service or class (optional)</option>' +
-          '<optgroup label="Tailoring & Design Services">' +
-          serviceOptions +
-          "</optgroup>" +
-          '<optgroup label="Tailoring Classes">' +
-          classOptions +
-          "</optgroup>" +
-          '<optgroup label="Shop Collection">' +
-          shopOptions +
-          "</optgroup>" +
-          '<option value="Other">Other</option>';
-
-        const preselect = form.getAttribute("data-default-service");
-        if (preselect) serviceSelect.value = preselect;
-      }
-
-      const typeSelect = form.querySelector('select[name="enquiry_type"]');
-      const defaultType = form.getAttribute("data-default-type");
-      if (typeSelect && defaultType) {
-        typeSelect.value = defaultType;
-      }
-
-      const nameInput = form.querySelector('input[name="name"]');
-      const phoneInput = form.querySelector('input[name="phone"]');
-      const nameError = form.querySelector('[data-error-for="name"]');
-      const phoneError = form.querySelector('[data-error-for="phone"]');
-      const statusBox = form.querySelector("[data-form-status]");
-      const submitBtn = form.querySelector('button[type="submit"]');
-      const waBackupBtn = form.querySelector("[data-form-whatsapp-backup]");
-
-      function normalizePhone(raw) {
-        let digits = String(raw || "").replace(/\D/g, "");
-        if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
-        if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
-        return digits;
-      }
-
-      function validateForm() {
-        let valid = true;
-        if (nameError) nameError.textContent = "";
-        if (phoneError) phoneError.textContent = "";
-
-        const nameVal = nameInput ? nameInput.value.trim() : "";
-        if (!nameVal) {
-          if (nameError) nameError.textContent = "Please enter your name.";
-          valid = false;
-        }
-
-        const phoneDigits = normalizePhone(phoneInput ? phoneInput.value : "");
-        if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
-          if (phoneError) {
-            phoneError.textContent = "Please enter a valid 10-digit Indian mobile number.";
-          }
-          valid = false;
-        }
-        return valid;
-      }
-
-      function buildFormWhatsAppMessage() {
-        const name = (nameInput && nameInput.value.trim()) || "Not provided";
-        const phone = (phoneInput && phoneInput.value.trim()) || "Not provided";
-        const type =
-          (typeSelect && typeSelect.value) || "General enquiry";
-        const service =
-          (serviceSelect && serviceSelect.value) || "Not specified";
-        const timeEl = form.querySelector('select[name="preferred_time"]');
-        const preferredTime = (timeEl && timeEl.value) || "Anytime";
-        const msgEl = form.querySelector('textarea[name="message"]');
-        const msg = (msgEl && msgEl.value.trim()) || "Please share more details.";
-
+  // Populate reusable Service/Class dropdown options
+  function populateServiceSelectOptions(serviceSelect) {
+    if (!serviceSelect) return;
+    const serviceOptions = DATA.services
+      .map(function (s) {
         return (
-          "Hello " +
-          DATA.businessName +
-          ",\n" +
-          "Name: " +
-          name +
-          "\n" +
-          "Phone: " +
-          phone +
-          "\n" +
-          "Enquiry type: " +
-          type +
-          "\n" +
-          "Service / Class: " +
-          service +
-          "\n" +
-          "Preferred time to call: " +
-          preferredTime +
-          "\n" +
-          "Message: " +
-          msg
+          '<option value="' +
+          escapeHtml(s.name) +
+          '">' +
+          escapeHtml(s.name) +
+          " (from " +
+          escapeHtml(s.priceDisplay) +
+          ")</option>"
         );
+      })
+      .join("");
+    const classOptions = DATA.classes.highlights
+      .map(function (c) {
+        return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + "</option>";
+      })
+      .join("");
+    const shopOptions = DATA.shopCollection
+      .map(function (item) {
+        return (
+          '<option value="Shop: ' +
+          escapeHtml(item.name) +
+          '">Shop: ' +
+          escapeHtml(item.name) +
+          " (from " +
+          escapeHtml(item.priceDisplay) +
+          ")</option>"
+        );
+      })
+      .join("");
+
+    serviceSelect.innerHTML =
+      '<option value="">Select a service or class (optional)</option>' +
+      '<optgroup label="Tailoring & Design Services">' +
+      serviceOptions +
+      "</optgroup>" +
+      '<optgroup label="Tailoring Classes">' +
+      classOptions +
+      "</optgroup>" +
+      '<optgroup label="Shop Collection">' +
+      shopOptions +
+      "</optgroup>" +
+      '<option value="Other">Other</option>';
+  }
+
+  // Bind Validation, Honeypot & Submission to Any Enquiry Form
+  function setupEnquiryForm(form) {
+    if (!form) return;
+
+    const serviceSelect = form.querySelector('select[name="service"]');
+    if (serviceSelect) {
+      populateServiceSelectOptions(serviceSelect);
+      const preselect = form.getAttribute("data-default-service");
+      if (preselect) serviceSelect.value = preselect;
+    }
+
+    const typeSelect = form.querySelector('select[name="enquiry_type"]');
+    const defaultType = form.getAttribute("data-default-type");
+    if (typeSelect && defaultType) {
+      typeSelect.value = defaultType;
+    }
+
+    const nameInput = form.querySelector('input[name="name"]');
+    const phoneInput = form.querySelector('input[name="phone"]');
+    const nameError = form.querySelector('[data-error-for="name"]');
+    const phoneError = form.querySelector('[data-error-for="phone"]');
+    const statusBox = form.querySelector("[data-form-status]");
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const waBackupBtn = form.querySelector("[data-form-whatsapp-backup]");
+
+    function normalizePhone(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+      if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+      return digits;
+    }
+
+    function validateForm() {
+      let valid = true;
+      let firstInvalid = null;
+      if (nameError) nameError.textContent = "";
+      if (phoneError) phoneError.textContent = "";
+
+      const nameVal = nameInput ? nameInput.value.trim() : "";
+      if (!nameVal) {
+        if (nameError) nameError.textContent = "Please enter your name.";
+        if (!firstInvalid && nameInput) firstInvalid = nameInput;
+        valid = false;
       }
 
-      if (waBackupBtn) {
-        waBackupBtn.addEventListener("click", function () {
-          const url = buildWhatsAppUrl(buildFormWhatsAppMessage());
-          window.open(url, "_blank", "noopener,noreferrer");
-        });
-      }
-
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (statusBox) {
-          statusBox.className = "form-status is-hidden";
-          statusBox.textContent = "";
+      const phoneDigits = normalizePhone(phoneInput ? phoneInput.value : "");
+      if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
+        if (phoneError) {
+          phoneError.textContent = "Please enter a valid 10-digit Indian mobile number.";
         }
+        if (!firstInvalid && phoneInput) firstInvalid = phoneInput;
+        valid = false;
+      }
 
-        const honeypot = form.querySelector('input[name="botcheck"]');
-        if (honeypot && honeypot.value) return;
+      if (firstInvalid && typeof firstInvalid.focus === "function") {
+        firstInvalid.focus();
+      }
+      return valid;
+    }
 
-        if (!validateForm()) return;
+    function buildFormWhatsAppMessage() {
+      const name = (nameInput && nameInput.value.trim()) || "Not provided";
+      const phone = (phoneInput && phoneInput.value.trim()) || "Not provided";
+      const type = (typeSelect && typeSelect.value) || "General enquiry";
+      const service = (serviceSelect && serviceSelect.value) || "Not specified";
+      const timeEl = form.querySelector('select[name="preferred_time"]');
+      const preferredTime = (timeEl && timeEl.value) || "Anytime";
+      const msgEl = form.querySelector('textarea[name="message"]');
+      const msg = (msgEl && msgEl.value.trim()) || "Please share more details.";
 
-        if (!DATA.formAccessKey || DATA.formAccessKey === "TO_CONFIRM_FORM_KEY") {
+      return (
+        "Hello " +
+        DATA.businessName +
+        ",\n" +
+        "Name: " +
+        name +
+        "\n" +
+        "Phone: " +
+        phone +
+        "\n" +
+        "Enquiry type: " +
+        type +
+        "\n" +
+        "Service / Class: " +
+        service +
+        "\n" +
+        "Preferred time to call: " +
+        preferredTime +
+        "\n" +
+        "Message: " +
+        msg
+      );
+    }
+
+    if (waBackupBtn) {
+      waBackupBtn.addEventListener("click", function () {
+        const url = buildWhatsAppUrl(buildFormWhatsAppMessage());
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (statusBox) {
+        statusBox.className = "form-status is-hidden";
+        statusBox.textContent = "";
+      }
+
+      const honeypot = form.querySelector('input[name="botcheck"]');
+      if (honeypot && honeypot.value) return;
+
+      if (!validateForm()) return;
+
+      const fallbackHint = waBackupBtn
+        ? "Please click 'Send this on WhatsApp instead' below or call us directly."
+        : "Please use the WhatsApp button at the bottom right or call us directly.";
+
+      if (!DATA.formAccessKey || DATA.formAccessKey === "TO_CONFIRM_FORM_KEY") {
+        if (statusBox) {
+          statusBox.className = "form-status form-status--error";
+          statusBox.textContent =
+            "Online email forwarding is not activated yet. " + fallbackHint;
+        }
+        return;
+      }
+
+      const originalBtnText = submitBtn ? submitBtn.textContent : "Send Enquiry";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+      }
+
+      const payload = {
+        access_key: DATA.formAccessKey,
+        subject: "New Enquiry — " + DATA.businessName,
+        from_name: nameInput.value.trim(),
+        name: nameInput.value.trim(),
+        phone: normalizePhone(phoneInput.value),
+        enquiry_type: typeSelect ? typeSelect.value : "",
+        service: serviceSelect ? serviceSelect.value : "",
+        preferred_time: (form.querySelector('select[name="preferred_time"]') || {}).value || "",
+        message: (form.querySelector('textarea[name="message"]') || {}).value || ""
+      };
+
+      fetch(DATA.formEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (result) {
+          if (result && result.success) {
+            if (statusBox) {
+              statusBox.className = "form-status form-status--success";
+              statusBox.textContent =
+                "Thank you! Your enquiry has been sent. We will call or message you shortly.";
+            }
+            form.reset();
+          } else {
+            throw new Error("Submission unsuccessful");
+          }
+        })
+        .catch(function () {
           if (statusBox) {
             statusBox.className = "form-status form-status--error";
             statusBox.textContent =
-              "Online email forwarding is not activated yet. Please click 'Send this on WhatsApp instead' below to send your enquiry directly.";
+              "We could not send your message right now. " + fallbackHint;
           }
-          return;
-        }
-
-        const originalBtnText = submitBtn ? submitBtn.textContent : "Send Enquiry";
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Sending...";
-        }
-
-        const payload = {
-          access_key: DATA.formAccessKey,
-          subject: "New Enquiry — " + DATA.businessName,
-          from_name: nameInput.value.trim(),
-          name: nameInput.value.trim(),
-          phone: normalizePhone(phoneInput.value),
-          enquiry_type: typeSelect ? typeSelect.value : "",
-          service: serviceSelect ? serviceSelect.value : "",
-          preferred_time: (form.querySelector('select[name="preferred_time"]') || {}).value || "",
-          message: (form.querySelector('textarea[name="message"]') || {}).value || ""
-        };
-
-        fetch(DATA.formEndpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify(payload)
         })
-          .then(function (res) {
-            return res.json();
-          })
-          .then(function (result) {
-            if (result && result.success) {
-              if (statusBox) {
-                statusBox.className = "form-status form-status--success";
-                statusBox.textContent =
-                  "Thank you! Your enquiry has been sent. We will call or message you shortly.";
-              }
-              form.reset();
-            } else {
-              throw new Error("Submission unsuccessful");
-            }
-          })
-          .catch(function () {
-            if (statusBox) {
-              statusBox.className = "form-status form-status--error";
-              statusBox.textContent =
-                "We could not send your message right now. Please click 'Send this on WhatsApp instead' below or call us directly.";
-            }
-          })
-          .finally(function () {
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.textContent = originalBtnText;
-            }
-          });
-      });
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
+        });
+    });
+  }
+
+  // Global Accessible Enquiry Popup Modal (Used by hero, services, classes & CTA buttons)
+  function initEnquiryModal() {
+    let modal = document.getElementById("enquiry-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "enquiry-modal";
+      modal.className = "enquiry-modal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-labelledby", "enquiry-modal-title");
+      modal.innerHTML =
+        '<div class="enquiry-modal__card">' +
+        '  <div class="enquiry-modal__head">' +
+        '    <h2 id="enquiry-modal-title" style="margin:0;font-size:1.45rem;">Send an <em>Enquiry</em></h2>' +
+        '    <button type="button" class="lightbox__close" data-close-enquiry-modal="1" aria-label="Close enquiry popup">' +
+        ICONS.close +
+        "    </button>" +
+        "  </div>" +
+        '  <p class="enquiry-modal__subtitle">Share your stitching or class details below and our Pollachi studio will call you back shortly.</p>' +
+        '  <form class="enquiry-form" data-enquiry-form data-enquiry-modal-form novalidate>' +
+        '    <input type="text" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '    <div class="form-grid form-grid--2">' +
+        '      <div class="form-field">' +
+        '        <label class="form-label" for="modal-enquiry-name">Your Name *</label>' +
+        '        <input class="form-control" id="modal-enquiry-name" name="name" type="text" required autocomplete="name" placeholder="Enter your full name">' +
+        '        <span class="form-error" data-error-for="name" role="alert"></span>' +
+        "      </div>" +
+        '      <div class="form-field">' +
+        '        <label class="form-label" for="modal-enquiry-phone">Mobile Number (10 digits) *</label>' +
+        '        <input class="form-control tabular-nums" id="modal-enquiry-phone" name="phone" type="tel" inputmode="numeric" required autocomplete="tel" placeholder="10-digit mobile number">' +
+        '        <span class="form-error" data-error-for="phone" role="alert"></span>' +
+        "      </div>" +
+        "    </div>" +
+        '    <div class="form-grid form-grid--2">' +
+        '      <div class="form-field">' +
+        '        <label class="form-label" for="modal-enquiry-type">Enquiry Type</label>' +
+        '        <select class="form-control" id="modal-enquiry-type" name="enquiry_type">' +
+        '          <option value="Stitching order">Stitching order</option>' +
+        '          <option value="Tailoring class">Tailoring class</option>' +
+        '          <option value="Other">Other</option>' +
+        "        </select>" +
+        "      </div>" +
+        '      <div class="form-field">' +
+        '        <label class="form-label" for="modal-enquiry-service">Service or Class</label>' +
+        '        <select class="form-control" id="modal-enquiry-service" name="service"></select>' +
+        "      </div>" +
+        "    </div>" +
+        '    <div class="form-field">' +
+        '      <label class="form-label" for="modal-enquiry-time">Preferred Time to Call</label>' +
+        '      <select class="form-control" id="modal-enquiry-time" name="preferred_time">' +
+        '        <option value="Anytime (8:30 AM – 8:00 PM)">Anytime (8:30 AM – 8:00 PM)</option>' +
+        '        <option value="Morning (8:30 AM – 12:30 PM)">Morning (8:30 AM – 12:30 PM)</option>' +
+        '        <option value="Afternoon (12:30 PM – 4:30 PM)">Afternoon (12:30 PM – 4:30 PM)</option>' +
+        '        <option value="Evening (4:30 PM – 8:00 PM)">Evening (4:30 PM – 8:00 PM)</option>' +
+        "      </select>" +
+        "    </div>" +
+        '    <div class="form-field">' +
+        '      <label class="form-label" for="modal-enquiry-message">Message</label>' +
+        '      <textarea class="form-control" id="modal-enquiry-message" name="message" placeholder="Tell us about your blouse, bridal order, dress design, or class question."></textarea>' +
+        "    </div>" +
+        '    <div class="form-status is-hidden" data-form-status aria-live="polite"></div>' +
+        '    <div class="btn-group">' +
+        '      <button type="submit" class="btn btn--primary">Send Enquiry</button>' +
+        '      <button type="button" class="btn btn--secondary" data-form-whatsapp-backup>Send this on WhatsApp instead</button>' +
+        "    </div>" +
+        "  </form>" +
+        "</div>";
+      document.body.appendChild(modal);
+    }
+
+    const modalForm = modal.querySelector("[data-enquiry-modal-form]");
+    const typeSelect = modal.querySelector('select[name="enquiry_type"]');
+    const serviceSelect = modal.querySelector('select[name="service"]');
+    const nameInput = modal.querySelector('input[name="name"]');
+    const statusBox = modal.querySelector("[data-form-status]");
+    const nameError = modal.querySelector('[data-error-for="name"]');
+    const phoneError = modal.querySelector('[data-error-for="phone"]');
+    let lastTrigger = null;
+
+    function getFocusableModalElements() {
+      return Array.prototype.slice
+        .call(
+          modal.querySelectorAll(
+            'button:not([disabled]), [href], input:not([disabled]):not(.form-honeypot):not([tabindex="-1"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        )
+        .filter(function (el) {
+          return el.offsetParent !== null;
+        });
+    }
+
+    function openEnquiryModal(trigger) {
+      lastTrigger = trigger || document.activeElement;
+
+      // Close mobile drawer if trigger originated from inside it
+      const drawer = document.getElementById("mobile-drawer");
+      const menuBtn = document.getElementById("menu-toggle-btn");
+      if (drawer && drawer.classList.contains("is-open")) {
+        drawer.classList.remove("is-open");
+        if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+      }
+
+      if (modalForm) {
+        modalForm.reset();
+      }
+      if (statusBox) {
+        statusBox.className = "form-status is-hidden";
+        statusBox.textContent = "";
+      }
+      if (nameError) nameError.textContent = "";
+      if (phoneError) phoneError.textContent = "";
+
+      const requestedType =
+        (trigger && trigger.getAttribute("data-enquiry-type")) || "Stitching order";
+      const requestedService =
+        (trigger && trigger.getAttribute("data-enquiry-service")) || "";
+
+      if (typeSelect) {
+        typeSelect.value = requestedType;
+      }
+      if (serviceSelect) {
+        serviceSelect.value = requestedService;
+      }
+
+      modal.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      if (nameInput) {
+        nameInput.focus();
+      } else {
+        const focusables = getFocusableModalElements();
+        if (focusables[0]) focusables[0].focus();
+      }
+    }
+
+    function closeEnquiryModal() {
+      modal.classList.remove("is-open");
+      document.body.style.overflow = "";
+      if (lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
+    }
+
+    document.addEventListener("click", function (e) {
+      const opener = e.target.closest("[data-open-enquiry-modal]");
+      if (opener) {
+        e.preventDefault();
+        openEnquiryModal(opener);
+        return;
+      }
+      if (e.target.closest("[data-close-enquiry-modal]") || e.target === modal) {
+        if (modal.classList.contains("is-open")) {
+          closeEnquiryModal();
+        }
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!modal.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeEnquiryModal();
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = getFocusableModalElements();
+        if (!focusables.length) return;
+        const firstEl = focusables[0];
+        const lastEl = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === firstEl || !modal.contains(document.activeElement)) {
+            e.preventDefault();
+            lastEl.focus();
+          }
+        } else if (document.activeElement === lastEl || !modal.contains(document.activeElement)) {
+          e.preventDefault();
+          firstEl.focus();
+        }
+      }
+    });
+  }
+
+  // Initialize Enquiry Forms (Popup Modal + Contact & Classes Pages)
+  function initEnquiryForms() {
+    initEnquiryModal();
+    document.querySelectorAll("[data-enquiry-form]").forEach(function (form) {
+      setupEnquiryForm(form);
     });
   }
 
@@ -1653,7 +2323,9 @@
       renderShopCollection(shopCollectionHost);
     }
 
+    initSiteVideoBackground();
     initHero();
+    initVideoBands();
     initAboutPage();
     initClassesPage();
     initLookbook();

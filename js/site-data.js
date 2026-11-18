@@ -82,6 +82,16 @@ window.SITE_DATA = {
     alt: "Grace Designer Pollachi logo"
   },
 
+  // Hero Background Video & Craft/Classes/CTA Video Bands
+  heroVideo: "videos/hero-stitching.mp4",
+  heroVideoPoster: "videos/hero-poster.webp",
+  craftVideo: "videos/craft-cutting.mp4",
+  craftPoster: "videos/craft-poster.webp",
+  classesVideo: "videos/classes-hands.mp4",
+  classesPoster: "videos/classes-poster.webp",
+  ctaVideo: "videos/cta-tape.mp4",
+  ctaPoster: "videos/cta-poster.webp",
+
   // Hero Photo Slot (4:3 aspect ratio)
   // Copy image to images/hero/hero-01.webp and set file: "images/hero/hero-01.webp"
   heroPhoto: {

@@ -19,7 +19,7 @@ function copyStaticFilesPlugin() {
     'robots.txt',
     'sitemap.xml',
   ];
-  const dirs = ['css', 'js', 'images'];
+  const dirs = ['css', 'js', 'images', 'videos'];
 
   return {
     name: 'copy-static-site-files',

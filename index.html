@@ -37,9 +37,10 @@
   <header id="site-header"></header>
 
   <main id="main-content">
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="container hero__grid">
+    <!-- Hero Section (Video 1: Stitching Machine) -->
+    <section class="hero video-band video-band--hero" data-video-band="hero">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container hero__grid video-band__content-wrap">
         <div class="reveal is-visible">
           <p class="hero__eyebrow">BOUTIQUE TAILORING | POLLACHI</p>
           <h1>Women’s <em>Tailoring</em> &amp; Aari Studio</h1>
@@ -48,7 +49,7 @@
             Tailored blouses, bridal couture, Aari and maggam handwork, machine embroidery, and hands-on tailoring classes crafted for women in Pollachi and across Tamil Nadu.
           </p>
           <div class="btn-group">
-            <a class="btn btn--primary" href="#" data-wa-link>Enquire on WhatsApp</a>
+            <button type="button" class="btn btn--primary" data-open-enquiry-modal="1" data-enquiry-type="Stitching order">Send Enquiry</button>
             <button type="button" class="btn btn--secondary" data-open-call-modal="1">Call Now</button>
           </div>
           <ul class="hero__chips" aria-label="Studio highlights">
@@ -84,35 +85,35 @@
 
     <div data-stitch-divider></div>
 
-    <!-- Featured Services in Soft Blush Band -->
-    <section class="section" aria-labelledby="featured-services-heading">
-      <div class="container">
-        <div class="blush-band">
-          <div class="section-head">
-            <div data-lotus-ornament></div>
-            <span class="section-head__kicker">Tailoring &amp; Embroidery</span>
-            <h2 id="featured-services-heading">Signature <em>Services</em></h2>
-            <div class="section-head__rule" aria-hidden="true"></div>
-            <p class="section-head__subtitle">
-              From everyday saree blouses to bridal Aari work and custom-stitched chudidhars, finished with care at our Pollachi studio.
-            </p>
-          </div>
+    <!-- Featured Services (Video 2: Precision Cutting) -->
+    <section class="section blush-band video-band video-band--blush" data-video-band="services" aria-labelledby="featured-services-heading">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container video-band__content-wrap">
+        <div class="section-head">
+          <div data-lotus-ornament></div>
+          <span class="section-head__kicker">Tailoring &amp; Embroidery</span>
+          <h2 id="featured-services-heading">Signature <em>Services</em></h2>
+          <div class="section-head__rule" aria-hidden="true"></div>
+          <p class="section-head__subtitle">
+            From everyday saree blouses to bridal Aari work and custom-stitched chudidhars, finished with care at our Pollachi studio.
+          </p>
+        </div>
 
-          <div class="cards-grid cards-grid--4" id="featured-services-grid"></div>
+        <div class="cards-grid cards-grid--4" id="featured-services-grid"></div>
 
-          <p class="price-note" data-bind="priceNote"></p>
-          <div class="btn-group" style="justify-content:center;margin-top:1.5rem;">
-            <a class="btn btn--wine" href="services.html">View All 12 Services &amp; Prices</a>
-          </div>
+        <p class="price-note" data-bind="priceNote"></p>
+        <div class="btn-group" style="justify-content:center;margin-top:1.5rem;">
+          <a class="btn btn--wine" href="services.html">View All 12 Services &amp; Prices</a>
         </div>
       </div>
     </section>
 
     <div data-stitch-divider></div>
 
-    <!-- How It Works on Tape-Measure Strip -->
-    <section class="section" aria-labelledby="how-it-works-heading">
-      <div class="container">
+    <!-- How It Works on Tape-Measure Strip (Video 4: Measuring Tape) -->
+    <section class="section video-band video-band--soft" data-video-band="process" aria-labelledby="how-it-works-heading">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container video-band__content-wrap">
         <div class="section-head">
           <div data-lotus-ornament></div>
           <span class="section-head__kicker">Simple Order Process</span>
@@ -135,9 +136,25 @@
 
     <div data-stitch-divider></div>
 
-    <!-- Lookbook Preview -->
-    <section class="section" aria-labelledby="lookbook-preview-heading">
-      <div class="container">
+    <!-- Craftsmanship Video Band (Video 2: Fabric Cutting) -->
+    <section class="section video-band video-band--craft prose-center reveal" data-video-band="craft" aria-labelledby="craft-band-heading">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container video-band__content">
+        <span class="video-band__fallback-icon" aria-hidden="true"></span>
+        <h2 id="craft-band-heading">Crafted With Care &amp; Finishing</h2>
+        <p class="video-band__lead">Precision cutting, Aari handwork, and machine embroidery tailored to your measurements</p>
+        <div class="btn-group video-band__actions">
+          <a class="btn btn--secondary" href="services.html">Explore Services</a>
+        </div>
+      </div>
+    </section>
+
+    <div data-stitch-divider></div>
+
+    <!-- Lookbook Preview (Video 3: Hands Stitching) -->
+    <section class="section video-band video-band--soft" data-video-band="lookbook" aria-labelledby="lookbook-preview-heading">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container video-band__content-wrap">
         <div class="section-head">
           <div data-lotus-ornament></div>
           <span class="section-head__kicker">Studio Portfolio</span>
@@ -158,49 +175,25 @@
 
     <div data-stitch-divider></div>
 
-    <!-- Tailoring Classes Teaser -->
-    <section class="section" aria-labelledby="classes-teaser-heading">
-      <div class="container split-grid">
-        <div class="reveal">
-          <span class="section-head__kicker">Learn With Mrs. Mariya B</span>
-          <h2 id="classes-teaser-heading">In-Person <em>Tailoring Classes</em></h2>
-          <p data-bind="classesIntro"></p>
-          <p style="font-weight:600;color:var(--color-heading);" data-bind="classesContactMessage"></p>
-          <div class="btn-group" style="margin-top:1.25rem;">
-            <a class="btn btn--primary" href="classes.html">Explore Tailoring Classes</a>
-            <a class="btn btn--secondary" href="#" data-wa-link data-wa-message="Hello Grace Designer Pollachi, I would like to know the details, fees and batch timings for your tailoring classes.">Enquire on WhatsApp</a>
-          </div>
-        </div>
-
-        <div class="info-card reveal">
-          <h3>Who Can Join</h3>
-          <ul class="info-list">
-            <li class="info-list__item">
-              <span class="info-list__icon" aria-hidden="true">&#10003;</span>
-              <span>Beginners tailoring and advanced garment stitching</span>
-            </li>
-            <li class="info-list__item">
-              <span class="info-list__icon" aria-hidden="true">&#10003;</span>
-              <span>Special Chudidhar and blouse stitching classes</span>
-            </li>
-            <li class="info-list__item">
-              <span class="info-list__icon" aria-hidden="true">&#10003;</span>
-              <span>In-person only at the shop with hands-on guidance</span>
-            </li>
-            <li class="info-list__item">
-              <span class="info-list__icon" aria-hidden="true">&#10003;</span>
-              <span>Taught personally by owner Mrs. Mariya B — open to everyone</span>
-            </li>
-          </ul>
+    <!-- Classes Video Band (Video 3: Hands Stitching) -->
+    <section class="section video-band video-band--classes prose-center reveal" data-video-band="classes" aria-labelledby="classes-teaser-heading">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container video-band__content">
+        <span class="video-band__fallback-icon" aria-hidden="true"></span>
+        <h2 id="classes-teaser-heading">Learn Tailoring With Us</h2>
+        <p class="video-band__lead">Beginner and advanced classes, taught in person by the owner</p>
+        <div class="btn-group video-band__actions">
+          <button type="button" class="btn btn--secondary" data-open-enquiry-modal="1" data-enquiry-type="Tailoring class" data-enquiry-service="Beginners tailoring foundations">Class Enquiry</button>
         </div>
       </div>
     </section>
 
     <div data-stitch-divider></div>
 
-    <!-- Shop Collection Teaser -->
-    <section class="section" aria-labelledby="shop-collection-heading">
-      <div class="container">
+    <!-- Shop Collection Teaser (Video 1: Sewing Machine) -->
+    <section class="section video-band video-band--blush" data-video-band="shop" aria-labelledby="shop-collection-heading">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container video-band__content-wrap">
         <div class="section-head">
           <div data-lotus-ornament></div>
           <span class="section-head__kicker">In-Store Selections</span>
@@ -218,30 +211,30 @@
 
     <div data-stitch-divider></div>
 
-    <!-- Instagram & YouTube Strip -->
-    <section class="section section--compact" aria-labelledby="social-strip-heading">
-      <div class="container">
-        <div class="wine-banner reveal">
-          <div class="split-grid">
-            <div>
-              <span class="section-head__kicker" style="color:var(--color-gold-light);">Follow Our Studio</span>
-              <h2 id="social-strip-heading">Latest Designs on <em>Instagram &amp; YouTube</em></h2>
-              <p>
-                Follow Grace Designer Pollachi for studio updates, blouse pattern ideas, and Aari handwork glimpses.
-              </p>
-            </div>
-            <div class="btn-group" style="justify-content:flex-start;">
-              <a class="btn btn--ghost-light" href="#" data-social-instagram>Instagram (<span data-bind="instagramHandle"></span>)</a>
-              <a class="btn btn--ghost-light" href="#" data-social-youtube>YouTube (<span data-bind="youtubeHandle"></span>)</a>
-            </div>
+    <!-- Instagram & YouTube Strip (Video 2: Cutting & Finishing) -->
+    <section class="section section--compact wine-banner video-band video-band--wine reveal" data-video-band="social" aria-labelledby="social-strip-heading">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container video-band__content-wrap">
+        <div class="split-grid">
+          <div>
+            <span class="section-head__kicker" style="color:var(--color-gold-light);">Follow Our Studio</span>
+            <h2 id="social-strip-heading">Latest Designs on <em>Instagram &amp; YouTube</em></h2>
+            <p>
+              Follow Grace Designer Pollachi for studio updates, blouse pattern ideas, and Aari handwork glimpses.
+            </p>
+          </div>
+          <div class="btn-group" style="justify-content:flex-start;">
+            <a class="btn btn--ghost-light" href="#" data-social-instagram>Instagram (<span data-bind="instagramHandle"></span>)</a>
+            <a class="btn btn--ghost-light" href="#" data-social-youtube>YouTube (<span data-bind="youtubeHandle"></span>)</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Share Your Experience Strip -->
-    <section class="section section--compact" aria-labelledby="reviews-teaser-heading">
-      <div class="container">
+    <!-- Share Your Experience Strip (Video 3: Hands Stitching) -->
+    <section class="section section--compact video-band video-band--soft" data-video-band="reviews" aria-labelledby="reviews-teaser-heading">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container video-band__content-wrap">
         <div class="info-card prose-center reveal" style="max-width:760px;">
           <div data-lotus-ornament></div>
           <h2 id="reviews-teaser-heading">Share Your <em>Experience</em></h2>
@@ -255,20 +248,15 @@
       </div>
     </section>
 
-    <!-- Final Call to Action -->
-    <section class="section" aria-labelledby="final-cta-heading">
-      <div class="container">
-        <div class="blush-band prose-center reveal">
-          <span class="section-head__kicker">Visit or Message Us</span>
-          <h2 id="final-cta-heading">Ready to Stitch Something <em>Special?</em></h2>
-          <p class="section-head__subtitle" style="margin-bottom:1.5rem;">
-            Walk in during opening hours across Pollachi, or message us on WhatsApp to discuss your design, cloth, or class enquiry.
-          </p>
-          <div class="btn-group" style="justify-content:center;">
-            <a class="btn btn--primary" href="#" data-wa-link>Enquire on WhatsApp</a>
-            <button type="button" class="btn btn--secondary" data-open-call-modal="1">Call 9025637652 / 6383499219</button>
-            <a class="btn btn--wine" href="contact.html">Contact &amp; Hours</a>
-          </div>
+    <!-- Final Call-to-Action Video Band (Video 4: Measuring Tape) -->
+    <section class="section video-band video-band--cta prose-center reveal" data-video-band="cta" aria-labelledby="final-cta-heading">
+      <div class="video-band__bg" aria-hidden="true"></div>
+      <div class="container video-band__content">
+        <span class="video-band__fallback-icon" aria-hidden="true"></span>
+        <h2 id="final-cta-heading">Ready to Stitch Your Dream Outfit?</h2>
+        <div class="btn-group video-band__actions">
+          <button type="button" class="btn btn--secondary" data-open-enquiry-modal="1">Send Enquiry</button>
+          <button type="button" class="btn btn--ghost-light" data-open-call-modal="1">Call Now</button>
         </div>
       </div>
     </section>
