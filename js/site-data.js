@@ -54,22 +54,36 @@ window.SITE_DATA = {
     justdialReviewUrl: ""
   },
 
+  // Customer Testimonials (Empty for now — hidden while empty)
+  // Entry format: { name: "FirstName I.", message: "Short feedback", service: "Optional service name" }
+  testimonials: [],
+
   // Enquiry Form Configuration (e.g., Web3Forms)
   // Replace "TO_CONFIRM_FORM_KEY" with your Web3Forms access key when ready.
   formEndpoint: "https://api.web3forms.com/submit",
   formAccessKey: "TO_CONFIRM_FORM_KEY",
 
-  // Shop Address & Map (Hidden completely while showAddress is false or fields are empty)
-  showAddress: false,
+  // Shop Address & Map
+  showAddress: true,
   address: {
-    street: "",
-    locality: "",
+    lines: [
+      "No. 5, Mahalakshmi Nagar, Kovai Road, Jeeva Nagar, NH 83,",
+      "KTM Bike Showroom Backside, Vadakkipalayam Pirivu,",
+      "Pollachi, Coimbatore District, Tamil Nadu – 642002."
+    ],
+    shortLine:
+      "No. 5, Mahalakshmi Nagar, Kovai Road, Jeeva Nagar, NH 83, KTM Bike Showroom Backside, Vadakkipalayam Pirivu, Pollachi – 642002",
+    street:
+      "No. 5, Mahalakshmi Nagar, Kovai Road, Jeeva Nagar, NH 83, KTM Bike Showroom Backside, Vadakkipalayam Pirivu",
+    locality: "Vadakkipalayam Pirivu",
+    landmark: "KTM Bike Showroom Backside",
     city: "Pollachi",
     state: "Tamil Nadu",
-    postalCode: "",
+    postalCode: "642002",
     country: "IN"
   },
-  mapLink: "",
+  mapLink:
+    "https://www.google.com/maps/search/?api=1&query=No.+5+Mahalakshmi+Nagar+Kovai+Road+Jeeva+Nagar+NH+83+Vadakkipalayam+Pirivu+Pollachi+642002",
 
   // Photo Placeholder Behaviour
   // Set to false once you no longer want "Photo to be added" labels on empty slots.
@@ -82,7 +96,10 @@ window.SITE_DATA = {
     alt: "Grace Designer Pollachi logo"
   },
 
-  // Hero Background Video & Craft/Classes/CTA Video Bands
+  // Hero & Page Background Photos + Video Bands
+  heroBackgroundImage: "/assets/aistudio/mariya_front_dad1dec1.jpeg",
+  servicesBackgroundImage: "/assets/aistudio/ser_2bdb387b.jpeg",
+  reviewsBackgroundImage: "/assets/aistudio/revv_d60355b2.jpeg",
   heroVideo: "videos/hero-stitching.mp4",
   heroVideoPoster: "videos/hero-poster.webp",
   craftVideo: "videos/craft-cutting.mp4",
@@ -103,9 +120,8 @@ window.SITE_DATA = {
   },
 
   // Owner Photo Slot (4:5 aspect ratio)
-  // Copy image to images/owner/owner-at-machine.webp and set file path below
   ownerPhoto: {
-    file: "",
+    file: "/assets/aistudio/phhh_8d18afb6.jpeg",
     plannedFile: "images/owner/owner-at-machine.webp",
     caption: "Mrs. Mariya B, Owner and Lead Designer",
     alt: "Mrs. Mariya B, Owner and Lead Designer at Grace Designer Pollachi",
@@ -463,16 +479,18 @@ window.SITE_DATA = {
       { days: [1, 2, 3, 4, 5, 6], label: "Monday – Saturday", time: "8:30 AM – 8:00 PM" },
       { days: [0], label: "Sunday", time: "2:00 PM – 7:00 PM" }
     ],
+    schema: ["Mo-Sa 08:30-20:00", "Su 14:00-19:00"],
     holidayPolicy: "No fixed weekly holiday and no lunch break.",
     festivalNote: "The shop may close on some festival days. Please call to confirm."
   },
 
-  // Studio Branches (Names only — no street addresses)
+  // Studio Locations
   branches: [
-    { name: "Vadaikipalaya Pirivu, Pollachi", note: "This branch" },
+    { name: "Vadakkipalayam Pirivu, Pollachi", note: "Main studio" },
     { name: "Mahalingapuram, Pollachi", note: "Branch" },
     { name: "Near A.M.S. School, Pollachi", note: "Branch" }
   ],
+  otherBranchesLine: "Other branches: Mahalingapuram, Pollachi | Near A.M.S. School, Pollachi",
   serviceArea:
     "Home pickup within about 5 km of the shop; courier for customers outside that radius; service across Tamil Nadu by courier.",
 

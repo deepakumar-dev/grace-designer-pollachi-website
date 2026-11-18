@@ -875,6 +875,14 @@ p:last-child {
   z-index: 0;
 }
 
+body[data-page="services"] .site-video-bg__poster {
+  object-position: center 35%;
+}
+
+body[data-page="reviews"] .site-video-bg__poster {
+  object-position: center 45%;
+}
+
 .site-video-bg__media {
   z-index: 1;
   opacity: 1;
@@ -976,6 +984,24 @@ p:last-child {
 .trust-chip svg {
   color: var(--color-rose);
   flex-shrink: 0;
+}
+
+.hero__address {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 1.1rem;
+  margin-bottom: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--color-heading);
+  font-weight: 500;
+}
+
+.hero__address-icon {
+  color: var(--color-primary);
+  flex-shrink: 0;
+  margin-top: 0.12rem;
 }
 
 /* Hero Right Frame */
@@ -1153,6 +1179,10 @@ p:last-child {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.photo-slot--owner img {
+  object-position: center 60%;
 }
 
 .photo-placeholder {
@@ -1850,6 +1880,38 @@ p:last-child {
   color: var(--color-heading);
 }
 
+.locations-strip--single {
+  grid-template-columns: 1fr;
+  max-width: 720px;
+  margin-inline: auto;
+  justify-items: center;
+  text-align: left;
+}
+
+.location-pill-card--main {
+  width: 100%;
+  padding: 1.35rem 1.5rem;
+}
+
+.location-pill-card__address {
+  margin-top: 0.35rem;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--color-text);
+}
+
+.location-other-branches {
+  margin: 0.2rem 0 0;
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.address-lines {
+  line-height: 1.68;
+  color: var(--color-text);
+}
+
 .location-pill-card__note {
   font-size: 0.875rem;
   color: var(--color-text-muted);
@@ -2029,6 +2091,10 @@ p:last-child {
 }
 
 /* Reference Hero: Vertical mobile reveal (video + crest top, legible blush card fade below) & Horizontal desktop fade */
+.video-band--hero .video-band__poster {
+  object-position: 72% 18%;
+}
+
 .video-band--hero .video-band__overlay {
   background: linear-gradient(
     180deg,
@@ -2039,6 +2105,10 @@ p:last-child {
 }
 
 @media (min-width: 960px) {
+  .video-band--hero .video-band__poster {
+    object-position: center 22%;
+  }
+
   .video-band--hero .video-band__overlay {
     background: linear-gradient(
       90deg,
@@ -2454,6 +2524,20 @@ textarea.form-control {
   text-decoration: underline;
 }
 
+.footer-address {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgba(255, 248, 251, 0.94);
+  margin: 0 0 0.6rem;
+}
+
+.footer-branches-note {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(255, 248, 251, 0.74);
+  margin: 0;
+}
+
 .footer-quick-row {
   display: flex;
   flex-wrap: wrap;
@@ -2761,6 +2845,106 @@ textarea.form-control {
     transform: translateY(0);
     opacity: 1;
   }
+}
+
+/* ==========================================================================
+   Feedback Consent Checkbox & Customer Testimonials
+   ========================================================================== */
+.form-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.94rem;
+  color: var(--color-text);
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.form-checkbox-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+}
+
+@media (min-width: 640px) {
+  .testimonials-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1020px) {
+  .testimonials-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.testimonials-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  max-width: 1040px;
+  margin: 0 auto 1.75rem;
+}
+
+@media (min-width: 720px) {
+  .testimonials-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
+
+.testimonial-card {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--color-gold-line);
+  border-radius: var(--radius-card);
+  padding: 1.3rem 1.25rem;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.testimonial-card--compact {
+  padding: 1.05rem 1.1rem;
+  gap: 0.5rem;
+}
+
+.testimonial-card__service {
+  align-self: flex-start;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--bg-blush-soft);
+  border: 1px solid var(--color-gold-subtle);
+  border-radius: var(--radius-pill);
+  padding: 0.18rem 0.65rem;
+}
+
+.testimonial-card__quote {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.testimonial-card__author {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--color-heading);
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--color-gold-subtle);
 }
 
 /* ==========================================================================

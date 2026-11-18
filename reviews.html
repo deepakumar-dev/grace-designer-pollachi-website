@@ -47,14 +47,63 @@
 
     <section class="section">
       <div class="container">
-        <div class="info-card prose-center reveal is-visible" style="max-width:740px;">
-          <div data-lotus-ornament></div>
-          <h2>Share Your <em>Experience</em></h2>
-          <p style="margin-inline:auto;color:var(--color-text-muted);margin-bottom:1.5rem;">
-            Visited Grace Designer Pollachi for tailoring, Aari work, or tailoring classes? We would love to hear how your outfit fit and how your visit went.
+        <div class="info-card reveal is-visible" style="max-width:720px;margin-inline:auto;">
+          <h2 style="margin-bottom:0.45rem;">Send us your <em>feedback</em></h2>
+          <p style="color:var(--color-text-muted);margin-bottom:1.25rem;">
+            Share a short note about your stitching fit, Aari finishing, or tailoring class experience.
           </p>
-          <div id="review-links-container"></div>
+          <form class="enquiry-form" data-feedback-form novalidate>
+            <input type="text" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="form-grid form-grid--2">
+              <div class="form-field">
+                <label class="form-label" for="feedback-name">Name *</label>
+                <input class="form-control" id="feedback-name" name="name" type="text" required autocomplete="name" placeholder="Your name">
+                <span class="form-error" data-error-for="name" role="alert"></span>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="feedback-phone">Phone (optional)</label>
+                <input class="form-control tabular-nums" id="feedback-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile (optional)">
+                <span class="form-error" data-error-for="phone" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="feedback-message">Message *</label>
+              <textarea class="form-control" id="feedback-message" name="message" required placeholder="Tell us about your stitching fit, Aari work, or class experience."></textarea>
+              <span class="form-error" data-error-for="message" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label class="form-checkbox-row" for="feedback-consent">
+                <input id="feedback-consent" name="consent_publish" type="checkbox" required>
+                <span>You may show my feedback on the website *</span>
+              </label>
+              <span class="form-error" data-error-for="consent_publish" role="alert"></span>
+            </div>
+
+            <div class="form-status is-hidden" data-form-status aria-live="polite"></div>
+
+            <div class="btn-group">
+              <button type="submit" class="btn btn--primary">Send Feedback</button>
+              <button type="button" class="btn btn--secondary" data-feedback-whatsapp-backup>Send on WhatsApp instead</button>
+            </div>
+          </form>
+
+          <div id="review-links-container" class="is-hidden" style="margin-top:1.35rem;padding-top:1.2rem;border-top:1px solid var(--color-gold-subtle);"></div>
         </div>
+      </div>
+    </section>
+
+    <section class="section blush-band is-hidden" id="reviews-testimonials-section" aria-labelledby="reviews-testimonials-heading">
+      <div class="container">
+        <div class="section-head">
+          <div data-lotus-ornament></div>
+          <span class="section-head__kicker">Customer Words</span>
+          <h2 id="reviews-testimonials-heading">Kind Words From <em>Customers</em></h2>
+          <div class="section-head__rule" aria-hidden="true"></div>
+        </div>
+        <div class="testimonials-grid" id="reviews-testimonials-grid"></div>
       </div>
     </section>
   </main>

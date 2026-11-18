@@ -70,6 +70,12 @@
               <span>Walk-ins welcome</span>
             </li>
           </ul>
+          <p class="hero__address is-hidden" data-short-address-wrap>
+            <span class="hero__address-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            </span>
+            <span data-short-address></span>
+          </p>
         </div>
 
         <div class="hero__frame-wrap reveal is-visible">
@@ -77,7 +83,6 @@
           <span class="hero__sprig hero__sprig--bottom-right" id="hero-sprig-bottom" aria-hidden="true"></span>
           <div class="hero__frame">
             <div id="hero-photo-slot"></div>
-            <div class="hero__logo-badge" id="hero-logo-badge"></div>
           </div>
         </div>
       </div>
@@ -235,6 +240,8 @@
     <section class="section section--compact video-band video-band--soft" data-video-band="reviews" aria-labelledby="reviews-teaser-heading">
       <div class="video-band__bg" aria-hidden="true"></div>
       <div class="container video-band__content-wrap">
+        <div id="home-testimonials-strip" class="testimonials-strip is-hidden" aria-label="Customer testimonials"></div>
+
         <div class="info-card prose-center reveal" style="max-width:760px;">
           <div data-lotus-ornament></div>
           <h2 id="reviews-teaser-heading">Share Your <em>Experience</em></h2>

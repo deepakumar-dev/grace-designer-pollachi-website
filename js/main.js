@@ -167,31 +167,46 @@
     if (document.body.dataset.page !== "home") return;
     const addr = DATA.address || {};
     const hasAddress =
-      DATA.showAddress && addr.street && addr.locality && addr.city && addr.postalCode;
+      DATA.showAddress && addr.street && addr.city && addr.postalCode;
     if (!hasAddress) return;
+
+    const hoursSchema =
+      DATA.hours && Array.isArray(DATA.hours.schema) ? DATA.hours.schema.filter(Boolean) : [];
 
     const schema = {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
       name: DATA.businessName,
-      description: DATA.speciality,
-      url: DATA.siteUrl,
-      telephone: [DATA.phones.main.tel, DATA.phones.secondary.tel],
+      telephone: DATA.phones.main.tel,
       address: {
         "@type": "PostalAddress",
         streetAddress: addr.street,
-        addressLocality: addr.locality,
+        addressLocality: addr.city,
         addressRegion: addr.state || "Tamil Nadu",
         postalCode: addr.postalCode,
         addressCountry: addr.country || "IN"
       },
-      sameAs: [DATA.social.instagram, DATA.social.youtube].filter(Boolean)
+      openingHours: hoursSchema,
+      sameAs: [DATA.social.instagram, DATA.social.youtube].filter(Boolean),
+      url: DATA.siteUrl
     };
 
     const script = document.createElement("script");
     script.type = "application/ld+json";
     script.textContent = JSON.stringify(schema);
     document.head.appendChild(script);
+  }
+
+  function formatAddressLinesHtml() {
+    const addr = DATA.address || {};
+    if (Array.isArray(addr.lines) && addr.lines.length > 0) {
+      return addr.lines.map(escapeHtml).join("<br>");
+    }
+    return escapeHtml(
+      [addr.street, addr.locality, addr.city, addr.state, addr.postalCode]
+        .filter(Boolean)
+        .join(", ")
+    );
   }
 
   // Render Thread Progress Bar (Design Signature 2)
@@ -406,11 +421,8 @@
     if (!footerHost) return;
 
     const year = new Date().getFullYear();
-    const branchesHtml = DATA.branches
-      .map(function (b) {
-        return "<li>" + escapeHtml(b.name) + "</li>";
-      })
-      .join("");
+    const addressLinesHtml = formatAddressLinesHtml();
+    const otherBranchesText = DATA.otherBranchesLine || "";
 
     const hoursHtml = DATA.hours.rows
       .map(function (r) {
@@ -452,10 +464,13 @@
       " Women's tailoring, Aari work, machine embroidery, and hands-on tailoring classes in Pollachi.</p>" +
       "    </div>" +
       "    <div>" +
-      '      <h2 class="footer-col__title">Our locations</h2>' +
-      '      <ul class="footer-list">' +
-      branchesHtml +
-      "      </ul>" +
+      '      <h2 class="footer-col__title">Visit us</h2>' +
+      '      <p class="footer-address">' +
+      addressLinesHtml +
+      "</p>" +
+      (otherBranchesText
+        ? '<p class="footer-branches-note">' + escapeHtml(otherBranchesText) + "</p>"
+        : "") +
       "    </div>" +
       "    <div>" +
       '      <h2 class="footer-col__title">Contact numbers</h2>' +
@@ -695,27 +710,38 @@
       el.setAttribute("rel", "noopener noreferrer");
     });
 
-    // Locations strips
+    // Short address line on Home page
+    document.querySelectorAll("[data-short-address-wrap]").forEach(function (wrap) {
+      const addr = DATA.address || {};
+      const textNode = wrap.querySelector("[data-short-address]");
+      if (DATA.showAddress && addr.shortLine && textNode) {
+        textNode.textContent = addr.shortLine;
+        wrap.classList.remove("is-hidden");
+      } else {
+        wrap.classList.add("is-hidden");
+      }
+    });
+
+    // Locations strip: main shop full address ("Visit us") + smaller muted other branches line
+    const addressLinesHtml = formatAddressLinesHtml();
+    const otherBranchesText = DATA.otherBranchesLine || "";
     document.querySelectorAll("[data-locations-strip]").forEach(function (host) {
-      host.innerHTML = DATA.branches
-        .map(function (b) {
-          return (
-            '<div class="location-pill-card">' +
-            '  <span class="location-pill-card__icon">' +
-            ICONS.pin +
-            "</span>" +
-            "  <div>" +
-            '    <div class="location-pill-card__name">' +
-            escapeHtml(b.name) +
-            "</div>" +
-            '    <div class="location-pill-card__note">' +
-            escapeHtml(b.note) +
-            "</div>" +
-            "  </div>" +
-            "</div>"
-          );
-        })
-        .join("");
+      host.classList.add("locations-strip--single");
+      host.innerHTML =
+        '<div class="location-pill-card location-pill-card--main">' +
+        '  <span class="location-pill-card__icon">' +
+        ICONS.pin +
+        "</span>" +
+        "  <div>" +
+        '    <div class="location-pill-card__name">Visit us</div>' +
+        '    <div class="location-pill-card__address">' +
+        addressLinesHtml +
+        "</div>" +
+        "  </div>" +
+        "</div>" +
+        (otherBranchesText
+          ? '<p class="location-other-branches">' + escapeHtml(otherBranchesText) + "</p>"
+          : "");
     });
 
     // Stitch dividers
@@ -855,7 +881,7 @@
     );
 
     if (frameWrap) {
-      frameWrap.classList.toggle("hero__frame-wrap--logo-only", !hasHeroPhoto);
+      frameWrap.classList.toggle("is-hidden", !hasHeroPhoto);
     }
 
     if (heroPhotoHost) {
@@ -876,21 +902,6 @@
       }
     }
 
-    const logoBadge = document.getElementById("hero-logo-badge");
-    if (logoBadge) {
-      logoBadge.innerHTML =
-        '<img src="' +
-        escapeHtml(DATA.logo.full) +
-        '" alt="' +
-        escapeHtml(DATA.logo.alt) +
-        '" width="208" height="208">';
-      const img = logoBadge.querySelector("img");
-      img.addEventListener("error", function () {
-        logoBadge.innerHTML =
-          '<span class="hero__logo-fallback">' + escapeHtml(DATA.businessName) + "</span>";
-      });
-    }
-
     const sprigTop = document.getElementById("hero-sprig-top");
     const sprigBottom = document.getElementById("hero-sprig-bottom");
     if (sprigTop) sprigTop.innerHTML = ICONS.sprig;
@@ -905,8 +916,22 @@
     // Home renders a dedicated playing video inside every section band.
     if (page === "home") return;
 
+    const servicesBgImg =
+      typeof DATA.servicesBackgroundImage === "string"
+        ? DATA.servicesBackgroundImage.trim()
+        : "";
+    const reviewsBgImg =
+      typeof DATA.reviewsBackgroundImage === "string"
+        ? DATA.reviewsBackgroundImage.trim()
+        : "";
+
     const PAGE_MEDIA_MAP = {
-      services: { video: DATA.craftVideo, poster: DATA.craftPoster },
+      services: servicesBgImg
+        ? { video: "", poster: servicesBgImg }
+        : { video: DATA.craftVideo, poster: DATA.craftPoster },
+      reviews: reviewsBgImg
+        ? { video: "", poster: reviewsBgImg }
+        : { video: DATA.heroVideo, poster: DATA.heroVideoPoster },
       "custom-orders": { video: DATA.craftVideo, poster: DATA.craftPoster },
       classes: { video: DATA.classesVideo, poster: DATA.classesPoster },
       about: { video: DATA.ctaVideo, poster: DATA.ctaPoster },
@@ -1037,6 +1062,8 @@
       return prefersReduced || saveData;
     }
 
+    const heroBgImg =
+      typeof DATA.heroBackgroundImage === "string" ? DATA.heroBackgroundImage.trim() : "";
     const heroV = typeof DATA.heroVideo === "string" ? DATA.heroVideo.trim() : "";
     const heroP = typeof DATA.heroVideoPoster === "string" ? DATA.heroVideoPoster.trim() : "";
     const craftV = typeof DATA.craftVideo === "string" ? DATA.craftVideo.trim() : "";
@@ -1047,7 +1074,7 @@
     const ctaP = typeof DATA.ctaPoster === "string" ? DATA.ctaPoster.trim() : "";
 
     const BAND_CONFIG = {
-      hero: { video: heroV, poster: heroP },
+      hero: heroBgImg ? { video: "", poster: heroBgImg } : { video: heroV, poster: heroP },
       services: { video: craftV, poster: craftP },
       process: { video: ctaV, poster: ctaP },
       craft: { video: craftV, poster: craftP },
@@ -1780,8 +1807,265 @@
     }
   }
 
-  // Render Reviews Links (Hide buttons whose link is empty)
+  // Render Reviews Links (Hide while empty), Testimonials & Send Feedback Form
+  function renderTestimonialsSection() {
+    const rawList = Array.isArray(DATA.testimonials) ? DATA.testimonials : [];
+    const items = rawList.filter(function (item) {
+      return (
+        item &&
+        typeof item.name === "string" &&
+        item.name.trim() &&
+        typeof item.message === "string" &&
+        item.message.trim()
+      );
+    });
+
+    function buildCardHtml(entry, compact) {
+      const serviceTag =
+        entry.service && typeof entry.service === "string" && entry.service.trim()
+          ? '<span class="testimonial-card__service">' + escapeHtml(entry.service.trim()) + "</span>"
+          : "";
+      return (
+        '<article class="testimonial-card' +
+        (compact ? " testimonial-card--compact" : "") +
+        '">' +
+        serviceTag +
+        '  <blockquote class="testimonial-card__quote">“' +
+        escapeHtml(entry.message.trim()) +
+        '”</blockquote>' +
+        '  <div class="testimonial-card__author">— ' +
+        escapeHtml(entry.name.trim()) +
+        "</div>" +
+        "</article>"
+      );
+    }
+
+    const reviewsSection = document.getElementById("reviews-testimonials-section");
+    const reviewsGrid = document.getElementById("reviews-testimonials-grid");
+    if (reviewsSection && reviewsGrid) {
+      if (items.length === 0) {
+        reviewsSection.classList.add("is-hidden");
+        reviewsGrid.innerHTML = "";
+      } else {
+        reviewsSection.classList.remove("is-hidden");
+        reviewsGrid.innerHTML = items
+          .map(function (entry) {
+            return buildCardHtml(entry, false);
+          })
+          .join("");
+      }
+    }
+
+    const homeStrip = document.getElementById("home-testimonials-strip");
+    if (homeStrip) {
+      if (items.length === 0) {
+        homeStrip.classList.add("is-hidden");
+        homeStrip.innerHTML = "";
+      } else {
+        homeStrip.classList.remove("is-hidden");
+        homeStrip.innerHTML = items
+          .slice(0, 3)
+          .map(function (entry) {
+            return buildCardHtml(entry, true);
+          })
+          .join("");
+      }
+    }
+  }
+
+  function setupFeedbackForm(form) {
+    if (!form) return;
+
+    const nameInput = form.querySelector('input[name="name"]');
+    const phoneInput = form.querySelector('input[name="phone"]');
+    const messageInput = form.querySelector('textarea[name="message"]');
+    const consentInput = form.querySelector('input[name="consent_publish"]');
+
+    const nameError = form.querySelector('[data-error-for="name"]');
+    const phoneError = form.querySelector('[data-error-for="phone"]');
+    const messageError = form.querySelector('[data-error-for="message"]');
+    const consentError = form.querySelector('[data-error-for="consent_publish"]');
+    const statusBox = form.querySelector("[data-form-status]");
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const waBtn = form.querySelector("[data-feedback-whatsapp-backup]");
+
+    function normalizePhone(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+      if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+      return digits;
+    }
+
+    function validateFeedbackForm() {
+      let valid = true;
+      let firstInvalid = null;
+
+      if (nameError) nameError.textContent = "";
+      if (phoneError) phoneError.textContent = "";
+      if (messageError) messageError.textContent = "";
+      if (consentError) consentError.textContent = "";
+
+      const nameVal = nameInput ? nameInput.value.trim() : "";
+      if (!nameVal) {
+        if (nameError) nameError.textContent = "Please enter your name.";
+        if (!firstInvalid && nameInput) firstInvalid = nameInput;
+        valid = false;
+      }
+
+      const rawPhone = phoneInput ? phoneInput.value.trim() : "";
+      if (rawPhone) {
+        const phoneDigits = normalizePhone(rawPhone);
+        if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
+          if (phoneError) {
+            phoneError.textContent = "Please enter a valid 10-digit Indian mobile number, or leave this blank.";
+          }
+          if (!firstInvalid && phoneInput) firstInvalid = phoneInput;
+          valid = false;
+        }
+      }
+
+      const messageVal = messageInput ? messageInput.value.trim() : "";
+      if (messageVal.length < 5) {
+        if (messageError) messageError.textContent = "Please enter your feedback message.";
+        if (!firstInvalid && messageInput) firstInvalid = messageInput;
+        valid = false;
+      }
+
+      if (!consentInput || !consentInput.checked) {
+        if (consentError) {
+          consentError.textContent = "Please tick this box so we know we may display your feedback.";
+        }
+        if (!firstInvalid && consentInput) firstInvalid = consentInput;
+        valid = false;
+      }
+
+      if (firstInvalid && typeof firstInvalid.focus === "function") {
+        firstInvalid.focus();
+      }
+      return valid;
+    }
+
+    function buildFeedbackWhatsAppMessage() {
+      const name = (nameInput && nameInput.value.trim()) || "Not provided";
+      const phone = (phoneInput && phoneInput.value.trim()) || "Not provided";
+      const msg = (messageInput && messageInput.value.trim()) || "Sharing my feedback.";
+      const consentText = consentInput && consentInput.checked ? "Yes" : "No";
+
+      return (
+        "Hello " +
+        DATA.businessName +
+        ",\n" +
+        "Enquiry type: Review or feedback\n" +
+        "Name: " +
+        name +
+        "\n" +
+        "Phone: " +
+        phone +
+        "\n" +
+        "Message: " +
+        msg +
+        "\n" +
+        "You may show my feedback on the website: " +
+        consentText
+      );
+    }
+
+    if (waBtn) {
+      waBtn.addEventListener("click", function () {
+        const url = buildWhatsAppUrl(buildFeedbackWhatsAppMessage());
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (statusBox) {
+        statusBox.className = "form-status is-hidden";
+        statusBox.textContent = "";
+      }
+
+      const honeypot = form.querySelector('input[name="botcheck"]');
+      if (honeypot && honeypot.value) return;
+
+      if (!validateFeedbackForm()) return;
+
+      const fallbackHint = waBtn
+        ? "Please click 'Send on WhatsApp instead' below or call us directly."
+        : "Please use the WhatsApp button at the bottom right or call us directly.";
+
+      if (!DATA.formAccessKey || DATA.formAccessKey === "TO_CONFIRM_FORM_KEY") {
+        if (statusBox) {
+          statusBox.className = "form-status form-status--error";
+          statusBox.textContent =
+            "Online feedback forwarding is not activated yet. " + fallbackHint;
+        }
+        return;
+      }
+
+      const originalBtnText = submitBtn ? submitBtn.textContent : "Send Feedback";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+      }
+
+      const rawPhone = phoneInput ? phoneInput.value.trim() : "";
+      const payload = {
+        access_key: DATA.formAccessKey,
+        subject: "New Feedback — " + DATA.businessName,
+        from_name: nameInput.value.trim(),
+        name: nameInput.value.trim(),
+        phone: rawPhone ? normalizePhone(rawPhone) : "",
+        enquiry_type: "Review or feedback",
+        message: messageInput.value.trim(),
+        consent_to_show_on_website: "Yes"
+      };
+
+      fetch(DATA.formEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (result) {
+          if (result && result.success) {
+            if (statusBox) {
+              statusBox.className = "form-status form-status--success";
+              statusBox.textContent =
+                "Thank you for your feedback! We appreciate you taking the time to share your experience.";
+            }
+            form.reset();
+          } else {
+            throw new Error("Submission unsuccessful");
+          }
+        })
+        .catch(function () {
+          if (statusBox) {
+            statusBox.className = "form-status form-status--error";
+            statusBox.textContent =
+              "We could not send your feedback right now. " + fallbackHint;
+          }
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
+        });
+    });
+  }
+
   function initReviewsPage() {
+    renderTestimonialsSection();
+
+    document.querySelectorAll("[data-feedback-form]").forEach(function (form) {
+      setupFeedbackForm(form);
+    });
+
     const host = document.getElementById("review-links-container");
     if (!host) return;
 
@@ -1802,9 +2086,10 @@
     }
 
     if (links.length === 0) {
-      host.innerHTML =
-        '<button type="button" class="btn btn--primary" data-open-enquiry-modal="1" data-enquiry-type="Other">Send Feedback</button>';
+      host.innerHTML = "";
+      host.classList.add("is-hidden");
     } else {
+      host.classList.remove("is-hidden");
       host.innerHTML = '<div class="btn-group" style="justify-content:center;">' + links.join("") + "</div>";
     }
   }
@@ -1843,11 +2128,8 @@
         addressCard.classList.add("is-hidden");
       } else {
         addressCard.classList.remove("is-hidden");
-        const addrText = [addr.street, addr.locality, addr.city, addr.state, addr.postalCode]
-          .filter(Boolean)
-          .join(", ");
         const textNode = addressCard.querySelector("[data-address-text]");
-        if (textNode) textNode.textContent = addrText;
+        if (textNode) textNode.innerHTML = formatAddressLinesHtml();
         const mapBtn = addressCard.querySelector("[data-map-link]");
         if (mapBtn) {
           if (DATA.mapLink) {
