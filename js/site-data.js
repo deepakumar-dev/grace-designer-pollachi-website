@@ -20,7 +20,7 @@ window.SITE_DATA = {
     "Women of all ages, including brides, working women and college girls, and anyone who loves designer wear and fancy collections.",
 
   // Site URL (used for canonical tags, Open Graph, JSON-LD, and sitemap)
-  siteUrl: "https://TO_CONFIRM.pages.dev",
+  siteUrl: "https://ais-pre-ocnoq74bapp73l2asmpvx6-716016613484.asia-northeast1.run.app",
 
   // Phone & WhatsApp Numbers (Main number always shown first)
   phones: {
@@ -97,9 +97,9 @@ window.SITE_DATA = {
   },
 
   // Hero & Page Background Photos + Video Bands
-  heroBackgroundImage: "/assets/aistudio/mariya_front_dad1dec1.jpeg",
-  servicesBackgroundImage: "/assets/aistudio/ser_2bdb387b.jpeg",
-  reviewsBackgroundImage: "/assets/aistudio/revv_d60355b2.jpeg",
+  heroBackgroundImage: "images/hero/hero-bg.jpeg",
+  servicesBackgroundImage: "images/shop/services-bg.jpeg",
+  reviewsBackgroundImage: "images/shop/reviews-bg.jpeg",
   heroVideo: "videos/hero-stitching.mp4",
   heroVideoPoster: "videos/hero-poster.webp",
   craftVideo: "videos/craft-cutting.mp4",
@@ -121,7 +121,7 @@ window.SITE_DATA = {
 
   // Owner Photo Slot (4:5 aspect ratio)
   ownerPhoto: {
-    file: "/assets/aistudio/phhh_8d18afb6.jpeg",
+    file: "images/owner/owner-at-machine.jpeg",
     plannedFile: "images/owner/owner-at-machine.webp",
     caption: "Mrs. Mariya B, Owner and Lead Designer",
     alt: "Mrs. Mariya B, Owner and Lead Designer at Grace Designer Pollachi",

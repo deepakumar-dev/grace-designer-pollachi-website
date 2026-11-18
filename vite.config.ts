@@ -27,10 +27,17 @@ function copyStaticFilesPlugin() {
       const distDir = path.resolve(__dirname, 'dist');
       if (!fs.existsSync(distDir)) fs.mkdirSync(distDir, {recursive: true});
 
+      const buildVersion = Date.now().toString(36);
+
       for (const file of htmlPages) {
         const srcPath = path.resolve(__dirname, file);
         if (fs.existsSync(srcPath)) {
-          fs.copyFileSync(srcPath, path.join(distDir, file));
+          let html = fs.readFileSync(srcPath, 'utf8');
+          html = html
+            .replace(/href="css\/styles\.css(?:\?[^"]*)?"/g, `href="css/styles.css?v=${buildVersion}"`)
+            .replace(/src="js\/site-data\.js(?:\?[^"]*)?"/g, `src="js/site-data.js?v=${buildVersion}"`)
+            .replace(/src="js\/main\.js(?:\?[^"]*)?"/g, `src="js/main.js?v=${buildVersion}"`);
+          fs.writeFileSync(path.join(distDir, file), html, 'utf8');
         }
       }
 
