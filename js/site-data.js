@@ -100,6 +100,7 @@ window.SITE_DATA = {
   heroBackgroundImage: "images/hero/hero-bg.jpeg",
   servicesBackgroundImage: "images/shop/services-bg.jpeg",
   reviewsBackgroundImage: "images/shop/reviews-bg.jpeg",
+  shopBackgroundImage: "images/shop/shop-bg.jpeg",
   heroVideo: "videos/hero-stitching.mp4",
   heroVideoPoster: "videos/hero-poster.webp",
   craftVideo: "videos/craft-cutting.mp4",
@@ -159,7 +160,7 @@ window.SITE_DATA = {
       file: "",
       plannedFile: "images/shop/shop-04.webp",
       title: "Boutique sarees and dress collection",
-      alt: "Fancy sarees and chudidhar display inside the shop",
+      alt: "Silk sarees, cotton sarees and chudidhar display inside the shop",
       width: 900,
       height: 600
     },
@@ -194,7 +195,7 @@ window.SITE_DATA = {
       priceDisplay: "₹130",
       featured: true,
       icon: "needle",
-      photo: "",
+      photo: "images/services/blouse-stitching.jpg?v=2",
       description:
         "Well-fitted everyday and occasion blouses tailored to your measurements and preferred neckline."
     },
@@ -205,7 +206,7 @@ window.SITE_DATA = {
       priceDisplay: "₹2,000",
       featured: true,
       icon: "dress",
-      photo: "",
+      photo: "images/services/bridal-blouse.jpg?v=2",
       description:
         "Custom bridal blouses thoughtfully shaped and finished for weddings and festive ceremonies."
     },
@@ -216,7 +217,7 @@ window.SITE_DATA = {
       priceDisplay: "₹2,000",
       featured: true,
       icon: "needle",
-      photo: "",
+      photo: "images/services/aari-maggam-handwork.jpg?v=2",
       description:
         "Detailed Aari and maggam handwork crafted with neat, professional finishing for bridal and festive wear."
     },
@@ -227,7 +228,7 @@ window.SITE_DATA = {
       priceDisplay: "₹450",
       featured: true,
       icon: "scissors",
-      photo: "",
+      photo: "images/services/chudidhar-salwar-kurti.jpg?v=2",
       description:
         "Comfortable, tailored fits for daily wear, office wear, college outfits, and special occasions."
     },
@@ -238,7 +239,7 @@ window.SITE_DATA = {
       priceDisplay: "₹700",
       featured: false,
       icon: "dress",
-      photo: "",
+      photo: "images/services/lehenga-half-saree.jpg?v=2",
       description:
         "Custom-stitched lehengas and traditional half sarees proportioned neatly for graceful drape and comfort."
     },
@@ -249,7 +250,7 @@ window.SITE_DATA = {
       priceDisplay: "₹900",
       featured: false,
       icon: "dress",
-      photo: "",
+      photo: "images/services/gowns-western-dresses.jpg?v=2",
       description:
         "Tailored gowns and western silhouettes made to suit your measurements and occasion."
     },
@@ -260,7 +261,7 @@ window.SITE_DATA = {
       priceDisplay: "₹100",
       featured: false,
       icon: "needle",
-      photo: "",
+      photo: "images/services/saree-fall-pico.jpg?v=2",
       description:
         "Neat saree fall attachment and edge pico finishing so your sarees are ready to drape."
     },
@@ -271,7 +272,7 @@ window.SITE_DATA = {
       priceDisplay: "₹30",
       featured: false,
       icon: "tape",
-      photo: "",
+      photo: "images/services/alterations.jpg?v=2",
       description:
         "All types of garment alterations, resizing, and rework for a comfortable, clean fit."
     },
@@ -282,7 +283,7 @@ window.SITE_DATA = {
       priceDisplay: "₹350",
       featured: false,
       icon: "needle",
-      photo: "",
+      photo: "images/services/embroidery-handwork.jpg?v=2",
       description:
         "Machine embroidery and decorative handwork accents tailored to complement your outfit."
     },
@@ -293,7 +294,7 @@ window.SITE_DATA = {
       priceDisplay: "₹450",
       featured: false,
       icon: "dress",
-      photo: "",
+      photo: "images/services/kidswear.jpg?v=2",
       description:
         "Custom-stitched festive and everyday outfits designed carefully for children."
     },
@@ -304,7 +305,7 @@ window.SITE_DATA = {
       priceDisplay: "₹300",
       featured: false,
       icon: "tape",
-      photo: "",
+      photo: "images/services/custom-dress-designing.jpg?v=2",
       description:
         "Personal design planning and pattern guidance from your reference idea to finished piece."
     },
@@ -315,41 +316,53 @@ window.SITE_DATA = {
       priceDisplay: "₹500",
       featured: false,
       icon: "dress",
-      photo: "",
+      photo: "images/services/ready-made-clothing.jpg?v=2",
       description:
         "Ready-to-wear boutique selections available directly at our Pollachi studio."
     }
   ],
 
-  // Shop Collection (Sold in the shop, starting prices per piece)
+  // Shop Collection (Sold in the shop)
   shopCollection: [
     {
-      id: "fancy-sarees",
-      name: "Fancy sarees",
+      id: "silk-sarees",
+      name: "Silk sarees",
+      startingPrice: 0,
+      priceDisplay: "",
+      photo: "images/shop/silk-sarees.jpeg",
+      description: "Curated silk and festive sarees with matching blouse pieces available in store."
+    },
+    {
+      id: "cotton-sarees",
+      name: "Cotton sarees",
       startingPrice: 350,
       priceDisplay: "₹350",
-      description: "Curated fancy sarees in store for festive, college, and everyday occasions."
+      photo: "images/shop/cotton-sarees.jpeg",
+      description: "Breathable cotton sarees with blouse in classic and everyday prints stocked in store."
     },
     {
       id: "shop-chudidhar",
       name: "Chudidhar",
       startingPrice: 750,
       priceDisplay: "₹750",
-      description: "Ready-to-choose chudidhar sets and collections available at the boutique."
+      photo: "images/shop/chudidhar.jpeg",
+      description: "Ready-to-choose chudidhar sets and embroidered suit materials available at the boutique."
     },
     {
       id: "nighties",
       name: "Nighties",
       startingPrice: 400,
       priceDisplay: "₹400",
-      description: "Comfortable everyday nighties stocked in store across classic patterns."
+      photo: "images/shop/nighties.jpeg",
+      description: "Comfortable 100% cotton everyday nighties stocked in store across classic patterns."
     },
     {
-      id: "inskirts-pavadai",
-      name: "Inskirts (Pavadai)",
+      id: "inskirts",
+      name: "Inskirts",
       startingPrice: 200,
       priceDisplay: "₹200",
-      description: "Neatly stitched inskirts (pavadai) available in store to pair with your sarees."
+      photo: "images/shop/inskirts.jpeg",
+      description: "Neatly stitched embroidered and plain inskirts available in store to pair with your sarees."
     }
   ],
 
@@ -680,7 +693,7 @@ window.SITE_DATA = {
       plannedFile: "images/gallery/lehenga-half-saree-02.webp",
       category: "Lehenga and half saree",
       title: "Lehenga & Half Saree 02",
-      alt: "Traditional half saree pavadai and blouse stitching",
+      alt: "Traditional half saree and blouse stitching",
       aspect: "portrait",
       width: 800,
       height: 1000
@@ -712,7 +725,7 @@ window.SITE_DATA = {
       plannedFile: "images/gallery/kidswear-02.webp",
       category: "Kidswear",
       title: "Kidswear Tailoring 02",
-      alt: "Traditional children's pattu pavadai stitching",
+      alt: "Traditional children's silk skirt and blouse stitching",
       aspect: "portrait",
       width: 800,
       height: 1000

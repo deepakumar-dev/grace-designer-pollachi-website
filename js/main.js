@@ -16,6 +16,7 @@
     { label: "Home", href: "index.html", page: "home" },
     { label: "About", href: "about.html", page: "about" },
     { label: "Services", href: "services.html", page: "services" },
+    { label: "Shop", href: "shop.html", page: "shop" },
     { label: "Classes", href: "classes.html", page: "classes" },
     { label: "Gallery", href: "gallery.html", page: "gallery" },
     { label: "Custom Orders", href: "custom-orders.html", page: "custom-orders" },
@@ -124,7 +125,7 @@
       height +
       '"' +
       loadingAttr +
-      ' decoding="async" data-fallback-slot="1">' +
+      ' decoding="async" referrerpolicy="no-referrer" data-fallback-slot="1">' +
       "</div>"
     );
   }
@@ -818,15 +819,34 @@
     host.innerHTML = DATA.shopCollection
       .map(function (item) {
         const selectValue = "Shop: " + item.name;
+        const mediaHtml = item.photo
+          ? '<div class="service-card__media">' +
+            renderPhotoSlotMarkup({
+              file: item.photo,
+              alt: item.name + " available at " + DATA.businessName,
+              width: 800,
+              height: 1000,
+              aspectClass: "photo-slot--portrait"
+            }) +
+            "</div>"
+          : "";
+        const priceTagHtml = item.priceDisplay
+          ? '<span class="swatch-tag" aria-label="Starting from ' +
+            escapeHtml(item.priceDisplay) +
+            '"><span class="swatch-tag__hole" aria-hidden="true"></span>From ' +
+            escapeHtml(item.priceDisplay) +
+            "</span>"
+          : '<span class="swatch-tag"><span class="swatch-tag__hole" aria-hidden="true"></span>In Store</span>';
+
         return (
           '<article class="service-card reveal">' +
+          mediaHtml +
           '  <div class="service-card__top">' +
           '    <span class="service-card__icon">' +
           ICONS.dress +
           "</span>" +
-          '    <span class="swatch-tag"><span class="swatch-tag__hole" aria-hidden="true"></span>From ' +
-          escapeHtml(item.priceDisplay) +
-          "</span>" +
+          "    " +
+          priceTagHtml +
           "  </div>" +
           '  <h3 class="service-card__title">' +
           escapeHtml(item.name) +
@@ -835,16 +855,17 @@
           escapeHtml(item.description) +
           "</p>" +
           '  <div class="service-card__foot">' +
-          '    <button type="button" class="btn btn--secondary btn--sm" data-open-enquiry-modal="1" data-enquiry-type="Stitching order" data-enquiry-service="' +
+          '    <button type="button" class="btn btn--secondary btn--sm" data-open-enquiry-modal="1" data-enquiry-type="Shop / boutique purchase" data-enquiry-service="' +
           escapeHtml(selectValue) +
           '">' +
-          "      <span>Enquire about this</span>" +
+          "      <span>Enquire to buy</span>" +
           "    </button>" +
           "  </div>" +
           "</article>"
         );
       })
       .join("");
+    attachImageFallbacks(host);
   }
 
   // Render Tape-Measure Process Steps
@@ -924,11 +945,18 @@
       typeof DATA.reviewsBackgroundImage === "string"
         ? DATA.reviewsBackgroundImage.trim()
         : "";
+    const shopBgImg =
+      typeof DATA.shopBackgroundImage === "string"
+        ? DATA.shopBackgroundImage.trim()
+        : "";
 
     const PAGE_MEDIA_MAP = {
       services: servicesBgImg
         ? { video: "", poster: servicesBgImg }
         : { video: DATA.craftVideo, poster: DATA.craftPoster },
+      shop: shopBgImg
+        ? { video: "", poster: shopBgImg }
+        : { video: DATA.heroVideo, poster: DATA.heroVideoPoster },
       reviews: reviewsBgImg
         ? { video: "", poster: reviewsBgImg }
         : { video: DATA.heroVideo, poster: DATA.heroVideoPoster },
@@ -1064,6 +1092,8 @@
 
     const heroBgImg =
       typeof DATA.heroBackgroundImage === "string" ? DATA.heroBackgroundImage.trim() : "";
+    const shopBgImg =
+      typeof DATA.shopBackgroundImage === "string" ? DATA.shopBackgroundImage.trim() : "";
     const heroV = typeof DATA.heroVideo === "string" ? DATA.heroVideo.trim() : "";
     const heroP = typeof DATA.heroVideoPoster === "string" ? DATA.heroVideoPoster.trim() : "";
     const craftV = typeof DATA.craftVideo === "string" ? DATA.craftVideo.trim() : "";
@@ -1080,7 +1110,7 @@
       craft: { video: craftV, poster: craftP },
       lookbook: { video: classesV, poster: classesP },
       classes: { video: classesV, poster: classesP },
-      shop: { video: heroV, poster: heroP },
+      shop: shopBgImg ? { video: "", poster: shopBgImg } : { video: heroV, poster: heroP },
       social: { video: craftV, poster: craftP },
       reviews: { video: classesV, poster: classesP },
       cta: { video: ctaV, poster: ctaP }
@@ -2165,14 +2195,16 @@
       .join("");
     const shopOptions = DATA.shopCollection
       .map(function (item) {
+        const priceSuffix = item.priceDisplay
+          ? " (from " + escapeHtml(item.priceDisplay) + ")"
+          : "";
         return (
           '<option value="Shop: ' +
           escapeHtml(item.name) +
           '">Shop: ' +
           escapeHtml(item.name) +
-          " (from " +
-          escapeHtml(item.priceDisplay) +
-          ")</option>"
+          priceSuffix +
+          "</option>"
         );
       })
       .join("");
@@ -2412,6 +2444,7 @@
         '        <label class="form-label" for="modal-enquiry-type">Enquiry Type</label>' +
         '        <select class="form-control" id="modal-enquiry-type" name="enquiry_type">' +
         '          <option value="Stitching order">Stitching order</option>' +
+        '          <option value="Shop / boutique purchase">Shop / boutique purchase</option>' +
         '          <option value="Tailoring class">Tailoring class</option>' +
         '          <option value="Other">Other</option>' +
         "        </select>" +

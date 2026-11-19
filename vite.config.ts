@@ -9,6 +9,7 @@ function copyStaticFilesPlugin() {
     'index.html',
     'about.html',
     'services.html',
+    'shop.html',
     'classes.html',
     'gallery.html',
     'custom-orders.html',
