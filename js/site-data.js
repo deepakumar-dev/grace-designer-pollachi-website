@@ -37,6 +37,7 @@ window.SITE_DATA = {
       wa: "916383499219"
     }
   },
+  email: "gracedesignerpollachi401@gmail.com",
   defaultWhatsAppMessage:
     "Hello Grace Designer Pollachi, I am interested in your tailoring services. Could you please share the details?",
 

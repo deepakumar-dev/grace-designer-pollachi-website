@@ -2663,6 +2663,11 @@ textarea.form-control {
   font-size: 0.94rem;
 }
 
+.footer-list a,
+[data-email-link] {
+  overflow-wrap: anywhere;
+}
+
 .footer-list a {
   color: rgba(255, 248, 251, 0.94);
   text-decoration: none;

@@ -179,6 +179,7 @@
       "@type": "LocalBusiness",
       name: DATA.businessName,
       telephone: DATA.phones.main.tel,
+      email: DATA.email || undefined,
       address: {
         "@type": "PostalAddress",
         streetAddress: addr.street,
@@ -474,7 +475,7 @@
         : "") +
       "    </div>" +
       "    <div>" +
-      '      <h2 class="footer-col__title">Contact numbers</h2>' +
+      '      <h2 class="footer-col__title">Contact</h2>' +
       '      <ul class="footer-list">' +
       '        <li class="phone-inline-row">Main: <a class="tabular-nums" href="tel:' +
       DATA.phones.main.tel +
@@ -498,6 +499,13 @@
       '" title="WhatsApp">' +
       ICONS.whatsapp +
       "</a></li>" +
+      (DATA.email
+        ? '        <li>Email: <a href="mailto:' +
+          escapeHtml(DATA.email) +
+          '">' +
+          escapeHtml(DATA.email) +
+          "</a></li>"
+        : "") +
       "      </ul>" +
       "    </div>" +
       "    <div>" +
@@ -663,6 +671,7 @@
         serviceArea: DATA.serviceArea,
         mainPhone: DATA.phones.main.display,
         secondaryPhone: DATA.phones.secondary.display,
+        email: DATA.email || "",
         holidayPolicy: DATA.hours.holidayPolicy,
         festivalNote: DATA.hours.festivalNote,
         classesIntro: DATA.classes.intro,
@@ -673,6 +682,13 @@
       if (Object.prototype.hasOwnProperty.call(map, key)) {
         el.textContent = map[key];
       }
+    });
+
+    // Email links
+    document.querySelectorAll("[data-email-link]").forEach(function (el) {
+      if (!DATA.email) return;
+      el.setAttribute("href", "mailto:" + DATA.email);
+      if (!el.dataset.keepLabel) el.textContent = DATA.email;
     });
 
     // Phone links
@@ -2044,9 +2060,10 @@
 
       if (!validateFeedbackForm()) return;
 
+      const emailHint = DATA.email ? " or email " + DATA.email : "";
       const fallbackHint = waBtn
-        ? "Please click 'Send on WhatsApp instead' below or call us directly."
-        : "Please use the WhatsApp button at the bottom right or call us directly.";
+        ? "Please click 'Send on WhatsApp instead' below, call us directly" + emailHint + "."
+        : "Please use the WhatsApp button at the bottom right, call us directly" + emailHint + ".";
 
       if (!DATA.formAccessKey || DATA.formAccessKey === "TO_CONFIRM_FORM_KEY") {
         if (statusBox) {
@@ -2361,9 +2378,10 @@
 
       if (!validateForm()) return;
 
+      const emailHint = DATA.email ? " or email " + DATA.email : "";
       const fallbackHint = waBackupBtn
-        ? "Please click 'Send this on WhatsApp instead' below or call us directly."
-        : "Please use the WhatsApp button at the bottom right or call us directly.";
+        ? "Please click 'Send this on WhatsApp instead' below, call us directly" + emailHint + "."
+        : "Please use the WhatsApp button at the bottom right, call us directly" + emailHint + ".";
 
       if (!DATA.formAccessKey || DATA.formAccessKey === "TO_CONFIRM_FORM_KEY") {
         if (statusBox) {
