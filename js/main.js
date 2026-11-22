@@ -353,7 +353,7 @@
       "  </nav>" +
       '  <div class="mobile-drawer__footer">' +
       '    <button type="button" class="btn btn--primary" data-open-enquiry-modal="1">' +
-      "      <span>Send Enquiry</span>" +
+      "      <span>Send Email Enquiry</span>" +
       "    </button>" +
       '    <a class="btn btn--secondary" href="tel:' +
       DATA.phones.main.tel +
@@ -2048,8 +2048,11 @@
       });
     }
 
+    let isFeedbackSubmitting = false;
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (isFeedbackSubmitting) return;
       if (statusBox) {
         statusBox.className = "form-status is-hidden";
         statusBox.textContent = "";
@@ -2074,16 +2077,18 @@
         return;
       }
 
-      const originalBtnText = submitBtn ? submitBtn.textContent : "Send Feedback";
+      isFeedbackSubmitting = true;
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : "Send Feedback";
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Sending...";
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Sending...';
       }
 
       const rawPhone = phoneInput ? phoneInput.value.trim() : "";
       const payload = {
         access_key: DATA.formAccessKey,
-        subject: "New Feedback — " + DATA.businessName,
+        subject: "New Customer Feedback - " + DATA.businessName,
         from_name: nameInput.value.trim(),
         name: nameInput.value.trim(),
         phone: rawPhone ? normalizePhone(rawPhone) : "",
@@ -2101,10 +2106,12 @@
         body: JSON.stringify(payload)
       })
         .then(function (res) {
-          return res.json();
+          return res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          });
         })
-        .then(function (result) {
-          if (result && result.success) {
+        .then(function (resp) {
+          if (resp.ok && resp.data && resp.data.success) {
             if (statusBox) {
               statusBox.className = "form-status form-status--success";
               statusBox.textContent =
@@ -2112,7 +2119,7 @@
             }
             form.reset();
           } else {
-            throw new Error("Submission unsuccessful");
+            throw new Error((resp.data && resp.data.message) || "Submission unsuccessful");
           }
         })
         .catch(function () {
@@ -2123,9 +2130,11 @@
           }
         })
         .finally(function () {
+          isFeedbackSubmitting = false;
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.textContent = originalBtnText;
+            submitBtn.removeAttribute("aria-busy");
+            submitBtn.innerHTML = originalBtnHtml;
           }
         });
     });
@@ -2283,9 +2292,13 @@
     }
 
     const nameInput = form.querySelector('input[name="name"]');
+    const emailInput = form.querySelector('input[name="email"]');
     const phoneInput = form.querySelector('input[name="phone"]');
+    const messageInput = form.querySelector('textarea[name="message"]');
     const nameError = form.querySelector('[data-error-for="name"]');
+    const emailError = form.querySelector('[data-error-for="email"]');
     const phoneError = form.querySelector('[data-error-for="phone"]');
+    const messageError = form.querySelector('[data-error-for="message"]');
     const statusBox = form.querySelector("[data-form-status]");
     const submitBtn = form.querySelector('button[type="submit"]');
     const waBackupBtn = form.querySelector("[data-form-whatsapp-backup]");
@@ -2297,16 +2310,50 @@
       return digits;
     }
 
+    function isValidEmail(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(val || "").trim());
+    }
+
+    if (nameInput && nameError) {
+      nameInput.addEventListener("input", function () {
+        if (nameInput.value.trim().length >= 2) nameError.textContent = "";
+      });
+    }
+    if (emailInput && emailError) {
+      emailInput.addEventListener("input", function () {
+        if (isValidEmail(emailInput.value)) emailError.textContent = "";
+      });
+    }
+    if (phoneInput && phoneError) {
+      phoneInput.addEventListener("input", function () {
+        if (/^[6-9]\d{9}$/.test(normalizePhone(phoneInput.value))) phoneError.textContent = "";
+      });
+    }
+    if (messageInput && messageError) {
+      messageInput.addEventListener("input", function () {
+        if (messageInput.value.trim().length >= 3) messageError.textContent = "";
+      });
+    }
+
     function validateForm() {
       let valid = true;
       let firstInvalid = null;
       if (nameError) nameError.textContent = "";
+      if (emailError) emailError.textContent = "";
       if (phoneError) phoneError.textContent = "";
+      if (messageError) messageError.textContent = "";
 
       const nameVal = nameInput ? nameInput.value.trim() : "";
-      if (!nameVal) {
+      if (nameVal.length < 2) {
         if (nameError) nameError.textContent = "Please enter your name.";
         if (!firstInvalid && nameInput) firstInvalid = nameInput;
+        valid = false;
+      }
+
+      const emailVal = emailInput ? emailInput.value.trim() : "";
+      if (emailInput && !isValidEmail(emailVal)) {
+        if (emailError) emailError.textContent = "Please enter a valid email address.";
+        if (!firstInvalid) firstInvalid = emailInput;
         valid = false;
       }
 
@@ -2319,6 +2366,13 @@
         valid = false;
       }
 
+      const messageVal = messageInput ? messageInput.value.trim() : "";
+      if (messageInput && messageVal.length < 3) {
+        if (messageError) messageError.textContent = "Please enter a short message or enquiry detail.";
+        if (!firstInvalid) firstInvalid = messageInput;
+        valid = false;
+      }
+
       if (firstInvalid && typeof firstInvalid.focus === "function") {
         firstInvalid.focus();
       }
@@ -2327,13 +2381,13 @@
 
     function buildFormWhatsAppMessage() {
       const name = (nameInput && nameInput.value.trim()) || "Not provided";
+      const email = (emailInput && emailInput.value.trim()) || "Not provided";
       const phone = (phoneInput && phoneInput.value.trim()) || "Not provided";
       const type = (typeSelect && typeSelect.value) || "General enquiry";
       const service = (serviceSelect && serviceSelect.value) || "Not specified";
       const timeEl = form.querySelector('select[name="preferred_time"]');
       const preferredTime = (timeEl && timeEl.value) || "Anytime";
-      const msgEl = form.querySelector('textarea[name="message"]');
-      const msg = (msgEl && msgEl.value.trim()) || "Please share more details.";
+      const msg = (messageInput && messageInput.value.trim()) || "Please share more details.";
 
       return (
         "Hello " +
@@ -2341,6 +2395,9 @@
         ",\n" +
         "Name: " +
         name +
+        "\n" +
+        "Email: " +
+        email +
         "\n" +
         "Phone: " +
         phone +
@@ -2366,8 +2423,12 @@
       });
     }
 
+    let isSubmitting = false;
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (isSubmitting) return;
+
       if (statusBox) {
         statusBox.className = "form-status is-hidden";
         statusBox.textContent = "";
@@ -2392,22 +2453,31 @@
         return;
       }
 
-      const originalBtnText = submitBtn ? submitBtn.textContent : "Send Enquiry";
+      isSubmitting = true;
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : "Send Email Enquiry";
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Sending...";
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Sending...';
       }
+
+      const customerName = nameInput ? nameInput.value.trim() : "";
+      const customerEmail = emailInput ? emailInput.value.trim() : "";
+      const selectedType = typeSelect ? typeSelect.value : "";
+      const selectedService = serviceSelect && serviceSelect.value ? serviceSelect.value : selectedType || "General Enquiry";
 
       const payload = {
         access_key: DATA.formAccessKey,
-        subject: "New Enquiry — " + DATA.businessName,
-        from_name: nameInput.value.trim(),
-        name: nameInput.value.trim(),
-        phone: normalizePhone(phoneInput.value),
-        enquiry_type: typeSelect ? typeSelect.value : "",
-        service: serviceSelect ? serviceSelect.value : "",
+        subject: "New Customer Enquiry - Grace Designer Pollachi",
+        from_name: customerName,
+        replyto: customerEmail,
+        name: customerName,
+        email: customerEmail,
+        phone: normalizePhone(phoneInput ? phoneInput.value : ""),
+        enquiry_type: selectedType,
+        service_required: selectedService,
         preferred_time: (form.querySelector('select[name="preferred_time"]') || {}).value || "",
-        message: (form.querySelector('textarea[name="message"]') || {}).value || ""
+        message: messageInput ? messageInput.value.trim() : ""
       };
 
       fetch(DATA.formEndpoint, {
@@ -2419,18 +2489,21 @@
         body: JSON.stringify(payload)
       })
         .then(function (res) {
-          return res.json();
+          return res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          });
         })
-        .then(function (result) {
-          if (result && result.success) {
+        .then(function (resp) {
+          if (resp.ok && resp.data && resp.data.success) {
             if (statusBox) {
               statusBox.className = "form-status form-status--success";
               statusBox.textContent =
-                "Thank you! Your enquiry has been sent. We will call or message you shortly.";
+                "Thank you! Your enquiry has been sent to Grace Designer Pollachi. We will contact you shortly.";
             }
             form.reset();
+            if (typeSelect && defaultType) typeSelect.value = defaultType;
           } else {
-            throw new Error("Submission unsuccessful");
+            throw new Error((resp.data && resp.data.message) || "Submission unsuccessful");
           }
         })
         .catch(function () {
@@ -2441,9 +2514,11 @@
           }
         })
         .finally(function () {
+          isSubmitting = false;
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.textContent = originalBtnText;
+            submitBtn.removeAttribute("aria-busy");
+            submitBtn.innerHTML = originalBtnHtml;
           }
         });
     });
@@ -2462,7 +2537,7 @@
       modal.innerHTML =
         '<div class="enquiry-modal__card">' +
         '  <div class="enquiry-modal__head">' +
-        '    <h2 id="enquiry-modal-title" style="margin:0;font-size:1.45rem;">Send an <em>Enquiry</em></h2>' +
+        '    <h2 id="enquiry-modal-title" style="margin:0;font-size:1.45rem;">Send an <em>Email Enquiry</em></h2>' +
         '    <button type="button" class="lightbox__close" data-close-enquiry-modal="1" aria-label="Close enquiry popup">' +
         ICONS.close +
         "    </button>" +
@@ -2470,11 +2545,16 @@
         '  <p class="enquiry-modal__subtitle">Share your stitching or class details below and our Pollachi studio will call you back shortly.</p>' +
         '  <form class="enquiry-form" data-enquiry-form data-enquiry-modal-form novalidate>' +
         '    <input type="text" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '    <div class="form-field">' +
+        '      <label class="form-label" for="modal-enquiry-name">Your Name *</label>' +
+        '      <input class="form-control" id="modal-enquiry-name" name="name" type="text" required autocomplete="name" placeholder="Enter your full name">' +
+        '      <span class="form-error" data-error-for="name" role="alert"></span>' +
+        "    </div>" +
         '    <div class="form-grid form-grid--2">' +
         '      <div class="form-field">' +
-        '        <label class="form-label" for="modal-enquiry-name">Your Name *</label>' +
-        '        <input class="form-control" id="modal-enquiry-name" name="name" type="text" required autocomplete="name" placeholder="Enter your full name">' +
-        '        <span class="form-error" data-error-for="name" role="alert"></span>' +
+        '        <label class="form-label" for="modal-enquiry-email">Email Address *</label>' +
+        '        <input class="form-control" id="modal-enquiry-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">' +
+        '        <span class="form-error" data-error-for="email" role="alert"></span>' +
         "      </div>" +
         '      <div class="form-field">' +
         '        <label class="form-label" for="modal-enquiry-phone">Mobile Number (10 digits) *</label>' +
@@ -2507,12 +2587,13 @@
         "      </select>" +
         "    </div>" +
         '    <div class="form-field">' +
-        '      <label class="form-label" for="modal-enquiry-message">Message</label>' +
-        '      <textarea class="form-control" id="modal-enquiry-message" name="message" placeholder="Tell us about your blouse, bridal order, dress design, or class question."></textarea>' +
+        '      <label class="form-label" for="modal-enquiry-message">Message *</label>' +
+        '      <textarea class="form-control" id="modal-enquiry-message" name="message" required placeholder="Tell us about your blouse, bridal order, dress design, or class question."></textarea>' +
+        '      <span class="form-error" data-error-for="message" role="alert"></span>' +
         "    </div>" +
         '    <div class="form-status is-hidden" data-form-status aria-live="polite"></div>' +
         '    <div class="btn-group">' +
-        '      <button type="submit" class="btn btn--primary">Send Enquiry</button>' +
+        '      <button type="submit" class="btn btn--primary">Send Email Enquiry</button>' +
         '      <button type="button" class="btn btn--secondary" data-form-whatsapp-backup>Send this on WhatsApp instead</button>' +
         "    </div>" +
         "  </form>" +
@@ -2526,7 +2607,9 @@
     const nameInput = modal.querySelector('input[name="name"]');
     const statusBox = modal.querySelector("[data-form-status]");
     const nameError = modal.querySelector('[data-error-for="name"]');
+    const emailError = modal.querySelector('[data-error-for="email"]');
     const phoneError = modal.querySelector('[data-error-for="phone"]');
+    const messageError = modal.querySelector('[data-error-for="message"]');
     let lastTrigger = null;
 
     function getFocusableModalElements() {
@@ -2562,7 +2645,9 @@
         statusBox.textContent = "";
       }
       if (nameError) nameError.textContent = "";
+      if (emailError) emailError.textContent = "";
       if (phoneError) phoneError.textContent = "";
+      if (messageError) messageError.textContent = "";
 
       const requestedType =
         (trigger && trigger.getAttribute("data-enquiry-type")) || "Stitching order";

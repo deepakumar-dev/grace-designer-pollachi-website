@@ -89,7 +89,7 @@
           <h2 id="class-enquiry-heading">Ask About <em>Upcoming Batches</em></h2>
           <div class="section-head__rule" aria-hidden="true"></div>
           <p class="section-head__subtitle">
-            Send your class enquiry below and our team will call you with batch details.
+            Send your class email enquiry below and our team will contact you shortly.
           </p>
         </div>
 
@@ -97,11 +97,17 @@
           <form class="enquiry-form" data-enquiry-form data-default-type="Tailoring class" data-default-service="Beginners tailoring foundations" novalidate>
             <input type="text" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
+            <div class="form-field">
+              <label class="form-label" for="class-name">Your Name *</label>
+              <input class="form-control" id="class-name" name="name" type="text" required autocomplete="name" placeholder="Enter your full name">
+              <span class="form-error" data-error-for="name" role="alert"></span>
+            </div>
+
             <div class="form-grid form-grid--2">
               <div class="form-field">
-                <label class="form-label" for="class-name">Your Name *</label>
-                <input class="form-control" id="class-name" name="name" type="text" required autocomplete="name" placeholder="Enter your full name">
-                <span class="form-error" data-error-for="name" role="alert"></span>
+                <label class="form-label" for="class-email">Email Address *</label>
+                <input class="form-control" id="class-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+                <span class="form-error" data-error-for="email" role="alert"></span>
               </div>
 
               <div class="form-field">
@@ -138,14 +144,15 @@
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="class-message">Message</label>
-              <textarea class="form-control" id="class-message" name="message" placeholder="Tell us whether you are looking for beginner, advanced, Chudidhar, or blouse stitching classes."></textarea>
+              <label class="form-label" for="class-message">Message *</label>
+              <textarea class="form-control" id="class-message" name="message" required placeholder="Tell us whether you are looking for beginner, advanced, Chudidhar, or blouse stitching classes."></textarea>
+              <span class="form-error" data-error-for="message" role="alert"></span>
             </div>
 
             <div class="form-status is-hidden" data-form-status aria-live="polite"></div>
 
             <div class="btn-group">
-              <button type="submit" class="btn btn--primary">Send Class Enquiry</button>
+              <button type="submit" class="btn btn--primary">Send Email Enquiry</button>
             </div>
           </form>
         </div>

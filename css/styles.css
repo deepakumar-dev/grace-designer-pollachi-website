@@ -2517,6 +2517,24 @@ textarea.form-control {
   border: 1px solid var(--color-error-border);
 }
 
+.btn-spinner {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.15em;
+  margin-right: 0.45rem;
+  animation: btn-spin 0.7s linear infinite;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ==========================================================================
    Page Hero (Sub-pages)
    ========================================================================== */

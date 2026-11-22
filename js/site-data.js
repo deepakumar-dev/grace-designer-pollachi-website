@@ -59,10 +59,9 @@ window.SITE_DATA = {
   // Entry format: { name: "FirstName I.", message: "Short feedback", service: "Optional service name" }
   testimonials: [],
 
-  // Enquiry Form Configuration (e.g., Web3Forms)
-  // Replace "TO_CONFIRM_FORM_KEY" with your Web3Forms access key when ready.
+  // Enquiry Form Configuration (Web3Forms)
   formEndpoint: "https://api.web3forms.com/submit",
-  formAccessKey: "TO_CONFIRM_FORM_KEY",
+  formAccessKey: "39e6e1d5-a1be-4ac1-b06f-da06dc412323",
 
   // Shop Address & Map
   showAddress: true,
