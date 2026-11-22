@@ -949,6 +949,18 @@
       typeof DATA.shopBackgroundImage === "string"
         ? DATA.shopBackgroundImage.trim()
         : "";
+    const classesBgImg =
+      typeof DATA.classesBackgroundImage === "string"
+        ? DATA.classesBackgroundImage.trim()
+        : "";
+    const customOrdersBgImg =
+      typeof DATA.customOrdersBackgroundImage === "string"
+        ? DATA.customOrdersBackgroundImage.trim()
+        : "";
+    const galleryBgImg =
+      typeof DATA.galleryBackgroundImage === "string"
+        ? DATA.galleryBackgroundImage.trim()
+        : "";
 
     const PAGE_MEDIA_MAP = {
       services: servicesBgImg
@@ -960,8 +972,15 @@
       reviews: reviewsBgImg
         ? { video: "", poster: reviewsBgImg }
         : { video: DATA.heroVideo, poster: DATA.heroVideoPoster },
-      "custom-orders": { video: DATA.craftVideo, poster: DATA.craftPoster },
-      classes: { video: DATA.classesVideo, poster: DATA.classesPoster },
+      "custom-orders": customOrdersBgImg
+        ? { video: "", poster: customOrdersBgImg }
+        : { video: DATA.craftVideo, poster: DATA.craftPoster },
+      gallery: galleryBgImg
+        ? { video: "", poster: galleryBgImg }
+        : { video: DATA.classesVideo, poster: DATA.classesPoster },
+      classes: classesBgImg
+        ? { video: "", poster: classesBgImg }
+        : { video: DATA.classesVideo, poster: DATA.classesPoster },
       about: { video: DATA.ctaVideo, poster: DATA.ctaPoster },
       contact: { video: DATA.ctaVideo, poster: DATA.ctaPoster }
     };
@@ -1094,6 +1113,12 @@
       typeof DATA.heroBackgroundImage === "string" ? DATA.heroBackgroundImage.trim() : "";
     const shopBgImg =
       typeof DATA.shopBackgroundImage === "string" ? DATA.shopBackgroundImage.trim() : "";
+    const classesBgImg =
+      typeof DATA.classesBackgroundImage === "string" ? DATA.classesBackgroundImage.trim() : "";
+    const customOrdersBgImg =
+      typeof DATA.customOrdersBackgroundImage === "string" ? DATA.customOrdersBackgroundImage.trim() : "";
+    const galleryBgImg =
+      typeof DATA.galleryBackgroundImage === "string" ? DATA.galleryBackgroundImage.trim() : "";
     const heroV = typeof DATA.heroVideo === "string" ? DATA.heroVideo.trim() : "";
     const heroP = typeof DATA.heroVideoPoster === "string" ? DATA.heroVideoPoster.trim() : "";
     const craftV = typeof DATA.craftVideo === "string" ? DATA.craftVideo.trim() : "";
@@ -1106,10 +1131,10 @@
     const BAND_CONFIG = {
       hero: heroBgImg ? { video: "", poster: heroBgImg } : { video: heroV, poster: heroP },
       services: { video: craftV, poster: craftP },
-      process: { video: ctaV, poster: ctaP },
+      process: customOrdersBgImg ? { video: "", poster: customOrdersBgImg } : { video: ctaV, poster: ctaP },
       craft: { video: craftV, poster: craftP },
-      lookbook: { video: classesV, poster: classesP },
-      classes: { video: classesV, poster: classesP },
+      lookbook: galleryBgImg ? { video: "", poster: galleryBgImg } : { video: classesV, poster: classesP },
+      classes: classesBgImg ? { video: "", poster: classesBgImg } : { video: classesV, poster: classesP },
       shop: shopBgImg ? { video: "", poster: shopBgImg } : { video: heroV, poster: heroP },
       social: { video: craftV, poster: craftP },
       reviews: { video: classesV, poster: classesP },

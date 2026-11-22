@@ -885,6 +885,21 @@ body[data-page="shop"] .site-video-bg__poster,
   object-position: center 45%;
 }
 
+body[data-page="classes"] .site-video-bg__poster,
+[data-video-band="classes"] .video-band__poster {
+  object-position: center 55%;
+}
+
+body[data-page="custom-orders"] .site-video-bg__poster,
+[data-video-band="process"] .video-band__poster {
+  object-position: center 48%;
+}
+
+body[data-page="gallery"] .site-video-bg__poster,
+[data-video-band="lookbook"] .video-band__poster {
+  object-position: center 45%;
+}
+
 .site-video-bg__media {
   z-index: 1;
   opacity: 1;
