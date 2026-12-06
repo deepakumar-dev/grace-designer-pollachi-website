@@ -45,8 +45,8 @@ window.SITE_DATA = {
   social: {
     instagram: "https://www.instagram.com/grace_designer_pollachi",
     instagramHandle: "@grace_designer_pollachi",
-    youtube: "https://www.youtube.com/@gracedesigner-401",
-    youtubeHandle: "@gracedesigner-401"
+    youtube: "https://youtube.com/@gracedesignerpollachi?si=iOodMQ8wDlI5KMEd",
+    youtubeHandle: "@gracedesignerpollachi"
   },
 
   // Review Links (Buttons stay hidden while URLs are empty)
@@ -104,6 +104,7 @@ window.SITE_DATA = {
   classesBackgroundImage: "images/shop/classes-bg.jpeg",
   customOrdersBackgroundImage: "images/shop/custom-orders-bg.jpeg?v=2",
   galleryBackgroundImage: "images/shop/gallery-bg.jpeg",
+  aboutBackgroundImage: "images/shop/about-bg.jpeg?v=2",
   heroVideo: "videos/hero-stitching.mp4",
   heroVideoPoster: "videos/hero-poster.webp",
   craftVideo: "videos/craft-cutting.mp4",
@@ -198,7 +199,7 @@ window.SITE_DATA = {
       priceDisplay: "₹130",
       featured: true,
       icon: "needle",
-      photo: "images/services/blouse-stitching.jpg?v=2",
+      photo: "images/services/blouse-stitching.jpg?v=4",
       description:
         "Well-fitted everyday and occasion blouses tailored to your measurements and preferred neckline."
     },
@@ -209,7 +210,7 @@ window.SITE_DATA = {
       priceDisplay: "₹2,000",
       featured: true,
       icon: "dress",
-      photo: "images/services/bridal-blouse.jpg?v=2",
+      photo: "images/services/bridal-blouse.jpg?v=3",
       description:
         "Custom bridal blouses thoughtfully shaped and finished for weddings and festive ceremonies."
     },
@@ -220,7 +221,7 @@ window.SITE_DATA = {
       priceDisplay: "₹2,000",
       featured: true,
       icon: "needle",
-      photo: "images/services/aari-maggam-handwork.jpg?v=2",
+      photo: "images/services/aari-maggam-handwork.jpg?v=3",
       description:
         "Detailed Aari and maggam handwork crafted with neat, professional finishing for bridal and festive wear."
     },
@@ -231,7 +232,7 @@ window.SITE_DATA = {
       priceDisplay: "₹450",
       featured: true,
       icon: "scissors",
-      photo: "images/services/chudidhar-salwar-kurti.jpg?v=2",
+      photo: "images/services/chudidhar-salwar-kurti.jpg?v=3",
       description:
         "Comfortable, tailored fits for daily wear, office wear, college outfits, and special occasions."
     },
@@ -242,7 +243,7 @@ window.SITE_DATA = {
       priceDisplay: "₹700",
       featured: false,
       icon: "dress",
-      photo: "images/services/lehenga-half-saree.jpg?v=2",
+      photo: "images/services/lehenga-half-saree.jpg?v=3",
       description:
         "Custom-stitched lehengas and traditional half sarees proportioned neatly for graceful drape and comfort."
     },
@@ -253,7 +254,7 @@ window.SITE_DATA = {
       priceDisplay: "₹900",
       featured: false,
       icon: "dress",
-      photo: "images/services/gowns-western-dresses.jpg?v=2",
+      photo: "images/services/gowns-western-dresses.jpg?v=3",
       description:
         "Tailored gowns and western silhouettes made to suit your measurements and occasion."
     },
@@ -264,7 +265,7 @@ window.SITE_DATA = {
       priceDisplay: "₹100",
       featured: false,
       icon: "needle",
-      photo: "images/services/saree-fall-pico.jpg?v=2",
+      photo: "images/services/saree-fall-pico.jpg?v=3",
       description:
         "Neat saree fall attachment and edge pico finishing so your sarees are ready to drape."
     },
@@ -275,7 +276,7 @@ window.SITE_DATA = {
       priceDisplay: "₹30",
       featured: false,
       icon: "tape",
-      photo: "images/services/alterations.jpg?v=2",
+      photo: "images/services/alterations.jpg?v=3",
       description:
         "All types of garment alterations, resizing, and rework for a comfortable, clean fit."
     },
@@ -286,7 +287,7 @@ window.SITE_DATA = {
       priceDisplay: "₹350",
       featured: false,
       icon: "needle",
-      photo: "images/services/embroidery-handwork.jpg?v=2",
+      photo: "images/services/embroidery-handwork.jpg?v=3",
       description:
         "Machine embroidery and decorative handwork accents tailored to complement your outfit."
     },
@@ -297,7 +298,7 @@ window.SITE_DATA = {
       priceDisplay: "₹450",
       featured: false,
       icon: "dress",
-      photo: "images/services/kidswear.jpg?v=2",
+      photo: "images/services/kidswear.jpg?v=3",
       description:
         "Custom-stitched festive and everyday outfits designed carefully for children."
     },
@@ -308,7 +309,7 @@ window.SITE_DATA = {
       priceDisplay: "₹300",
       featured: false,
       icon: "tape",
-      photo: "images/services/custom-dress-designing.jpg?v=2",
+      photo: "images/services/custom-dress-designing.jpg?v=3",
       description:
         "Personal design planning and pattern guidance from your reference idea to finished piece."
     },
@@ -319,7 +320,7 @@ window.SITE_DATA = {
       priceDisplay: "₹500",
       featured: false,
       icon: "dress",
-      photo: "images/services/ready-made-clothing.jpg?v=2",
+      photo: "images/services/ready-made-clothing.jpg?v=3",
       description:
         "Ready-to-wear boutique selections available directly at our Pollachi studio."
     }
@@ -330,8 +331,8 @@ window.SITE_DATA = {
     {
       id: "silk-sarees",
       name: "Silk sarees",
-      startingPrice: 0,
-      priceDisplay: "",
+      startingPrice: 450,
+      priceDisplay: "₹450",
       photo: "images/shop/silk-sarees.jpeg",
       description: "Curated silk and festive sarees with matching blouse pieces available in store."
     },
@@ -510,270 +511,378 @@ window.SITE_DATA = {
   serviceArea:
     "Home pickup within about 5 km of the shop; courier for customers outside that radius; service across Tamil Nadu by courier.",
 
-  // Lookbook Gallery (25 photo slots across 7 categories; fill "file" when photos are ready)
+  // Lookbook Gallery (36 photo slots across 6 categories)
   gallery: [
-    // Bridal blouse (4)
+    // Bridal blouse (6)
     {
-      file: "",
+      file: "images/gallery/bridal-blouse-01.jpeg",
       plannedFile: "images/gallery/bridal-blouse-01.webp",
       category: "Bridal blouse",
       title: "Bridal Blouse Design 01",
-      alt: "Custom bridal blouse work by Grace Designer Pollachi",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      alt: "Magenta silk bridal blouse with lotus cutout back and diagonal gold bead sleeve work at Grace Designer Pollachi",
+      aspect: "landscape",
+      width: 1200,
+      height: 800
     },
     {
-      file: "",
+      file: "images/gallery/bridal-blouse-02.jpeg",
       plannedFile: "images/gallery/bridal-blouse-02.webp",
       category: "Bridal blouse",
       title: "Bridal Blouse Design 02",
-      alt: "Bridal blouse sleeve and neckline detailing",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      alt: "Deep maroon silk bridal blouse with gold jhumka Aari sleeve detailing and bell tassels",
+      aspect: "landscape",
+      width: 1200,
+      height: 800
     },
     {
-      file: "",
+      file: "images/gallery/bridal-blouse-03.jpeg?v=2",
       plannedFile: "images/gallery/bridal-blouse-03.webp",
       category: "Bridal blouse",
       title: "Bridal Blouse Design 03",
-      alt: "Traditional wedding blouse back design",
+      alt: "Flat-lay rani pink silk bridal blouse featuring diamond grid stone Aari sleeves, paisley cuffs, pearl neckline, and silk ball tassels",
       aspect: "landscape",
-      width: 1000,
-      height: 750
+      width: 1200,
+      height: 805
     },
     {
-      file: "",
+      file: "images/gallery/bridal-blouse-04.jpeg",
       plannedFile: "images/gallery/bridal-blouse-04.webp",
       category: "Bridal blouse",
       title: "Bridal Blouse Design 04",
-      alt: "Finished bridal blouse crafted at Grace Designer Pollachi",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      alt: "Emerald green silk bridal blouse with beaded sweetheart neckline and gold zari sleeves",
+      aspect: "landscape",
+      width: 1200,
+      height: 800
+    },
+    {
+      file: "images/gallery/bridal-blouse-05.jpeg",
+      plannedFile: "images/gallery/bridal-blouse-05.webp",
+      category: "Bridal blouse",
+      title: "Bridal Blouse Design 05",
+      alt: "Royal crimson red silk bridal blouse with pearl-beaded sweetheart neckline and antique gold zari embroidered sleeves at Grace Designer Pollachi",
+      aspect: "landscape",
+      width: 1200,
+      height: 805
+    },
+    {
+      file: "images/gallery/bridal-blouse-06.jpeg?v=2",
+      plannedFile: "images/gallery/bridal-blouse-06.webp",
+      category: "Bridal blouse",
+      title: "Bridal Blouse Design 06",
+      alt: "Royal midnight navy-blue Kanchipuram silk bridal blouse with square pot-neck peacock zardosi back and gold kasu coin maggam sleeves",
+      aspect: "landscape",
+      width: 1200,
+      height: 805
     },
 
-    // Aari work (4)
+    // Aari work (6)
     {
-      file: "",
+      file: "images/gallery/aari-work-01.jpeg",
       plannedFile: "images/gallery/aari-work-01.webp",
       category: "Aari work",
       title: "Aari Handwork 01",
-      alt: "Intricate Aari embroidery handwork by Grace Designer Pollachi",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      alt: "Peacock-teal silk blouse back piece with delicate gold bead and stone floral Aari neckline embroidery at Grace Designer Pollachi",
+      aspect: "landscape",
+      width: 1200,
+      height: 918
     },
     {
-      file: "",
+      file: "images/gallery/aari-work-02.jpeg?v=2",
       plannedFile: "images/gallery/aari-work-02.webp",
       category: "Aari work",
       title: "Aari Handwork 02",
-      alt: "Close-up of maggam and Aari embroidery motif",
+      alt: "Royal purple silk blouse sleeves featuring gold zari brocade border, scalloped bead edging, and kolam Aari motifs",
       aspect: "landscape",
-      width: 1000,
-      height: 750
+      width: 1200,
+      height: 805
     },
     {
-      file: "",
+      file: "images/gallery/aari-work-03.jpeg",
       plannedFile: "images/gallery/aari-work-03.webp",
       category: "Aari work",
       title: "Aari Handwork 03",
-      alt: "Aari handwork sleeve border finishing",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      alt: "Bright red silk fabric with gold floral sprig Aari border finishing and scattered four-bead buttis",
+      aspect: "landscape",
+      width: 1200,
+      height: 800
     },
     {
-      file: "",
+      file: "images/gallery/aari-work-04.jpeg",
       plannedFile: "images/gallery/aari-work-04.webp",
       category: "Aari work",
       title: "Aari Handwork 04",
-      alt: "Custom bridal Aari work pattern on frame",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      alt: "Rich magenta silk blouse sleeve with ornate floral vine gold zari and stone Aari work above a paisley border",
+      aspect: "landscape",
+      width: 1200,
+      height: 800
+    },
+    {
+      file: "images/gallery/aari-work-05.jpeg?v=2",
+      plannedFile: "images/gallery/aari-work-05.webp",
+      category: "Aari work",
+      title: "Aari Handwork 05",
+      alt: "Pastel pista-green raw silk blouse piece with silver-gold cutdana, white pearl, and pink French-knot floral Aari V-neckline embroidery",
+      aspect: "landscape",
+      width: 1200,
+      height: 805
+    },
+    {
+      file: "images/gallery/aari-work-06.jpeg?v=3",
+      plannedFile: "images/gallery/aari-work-06.webp",
+      category: "Aari work",
+      title: "Aari Handwork 06",
+      alt: "Deep maroon silk Aari embroidery in wooden hoop on white backdrop showing antique gold 3D zardosi floral vines and pearl neckline work",
+      aspect: "landscape",
+      width: 1200,
+      height: 805
     },
 
-    // Blouses (4)
+    // Blouses (6)
     {
-      file: "",
+      file: "images/gallery/blouses-01.jpeg",
       plannedFile: "images/gallery/blouses-01.webp",
       category: "Blouses",
       title: "Designer Blouse 01",
-      alt: "Tailored women's saree blouse stitched at Grace Designer Pollachi",
+      alt: "Deep wine silk saree blouse featuring mustard-yellow scalloped neckline with pearl accents and silver brocade sleeves at Grace Designer Pollachi",
       aspect: "portrait",
-      width: 800,
-      height: 1000
+      width: 688,
+      height: 695
     },
     {
-      file: "",
+      file: "images/gallery/blouses-02.jpeg",
       plannedFile: "images/gallery/blouses-02.webp",
       category: "Blouses",
       title: "Designer Blouse 02",
-      alt: "Machine embroidery blouse pattern",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      alt: "Royal blue silk sweetheart-neck blouse with puff sleeves, green floral zari borders, and scalloped shoulder trim",
+      aspect: "landscape",
+      width: 1200,
+      height: 805
     },
     {
-      file: "",
+      file: "images/gallery/blouses-03.jpeg",
       plannedFile: "images/gallery/blouses-03.webp",
       category: "Blouses",
       title: "Designer Blouse 03",
-      alt: "Everyday and festive saree blouse tailoring",
+      alt: "Peacock-teal gold brocade silk blouse accented with magenta zari waist and sleeve borders finished with potli buttons",
       aspect: "landscape",
-      width: 1000,
-      height: 750
+      width: 1200,
+      height: 800
     },
     {
-      file: "",
+      file: "images/gallery/blouses-04.jpeg",
       plannedFile: "images/gallery/blouses-04.webp",
       category: "Blouses",
       title: "Designer Blouse 04",
-      alt: "Custom neckline designer blouse",
+      alt: "Magenta striped silk saree blouse tailored with deep purple scalloped neckline and puff sleeve cuff contrast trim",
       aspect: "portrait",
-      width: 800,
-      height: 1000
+      width: 688,
+      height: 915
+    },
+    {
+      file: "images/gallery/blouses-05.jpeg?v=2",
+      plannedFile: "images/gallery/blouses-05.webp",
+      category: "Blouses",
+      title: "Designer Blouse 05",
+      alt: "Lavender-lilac and antique copper-gold Kanchipuram silk blouse featuring high collar oval keyhole back with covered silk buttons",
+      aspect: "landscape",
+      width: 1200,
+      height: 805
+    },
+    {
+      file: "images/gallery/blouses-06.jpeg?v=2",
+      plannedFile: "images/gallery/blouses-06.webp",
+      category: "Blouses",
+      title: "Designer Blouse 06",
+      alt: "Temple-gold and coral-red silk saree blouse with matka back neckline, geometric gold tissue patchwork, green piping, and pleated sleeves",
+      aspect: "landscape",
+      width: 1200,
+      height: 805
     },
 
-    // Kurti and chudidhar (4)
+    // Kurti and chudidhar (6)
     {
-      file: "",
+      file: "images/gallery/kurti-chudidhar-01.jpeg",
       plannedFile: "images/gallery/kurti-chudidhar-01.webp",
       category: "Kurti and chudidhar",
       title: "Chudidhar & Kurti 01",
-      alt: "Custom stitched chudidhar set at Grace Designer Pollachi",
+      alt: "Royal blue woven-butti kurti with sweetheart neckline paired with mint-green pleated bottom and floral dupatta at Grace Designer Pollachi",
       aspect: "portrait",
-      width: 800,
-      height: 1000
+      width: 1097,
+      height: 1200
     },
     {
-      file: "",
+      file: "images/gallery/kurti-chudidhar-02.jpeg",
       plannedFile: "images/gallery/kurti-chudidhar-02.webp",
       category: "Kurti and chudidhar",
       title: "Chudidhar & Kurti 02",
-      alt: "Tailored office and college wear kurti",
+      alt: "Crimson red custom stitched chudidhar with scalloped neckline and hem, beige contrast cuffs and pants, and tasseled beige dupatta",
       aspect: "portrait",
-      width: 800,
-      height: 1000
+      width: 1097,
+      height: 1200
     },
     {
-      file: "",
+      file: "images/gallery/kurti-chudidhar-03.jpeg",
       plannedFile: "images/gallery/kurti-chudidhar-03.webp",
       category: "Kurti and chudidhar",
       title: "Chudidhar & Kurti 03",
-      alt: "Salwar kameez with custom neckline stitching",
-      aspect: "landscape",
-      width: 1000,
-      height: 750
+      alt: "Rani pink custom tailored chudidhar featuring deep scalloped neckline, emerald-teal contrast cuffs, and matching silk dupatta",
+      aspect: "portrait",
+      width: 1097,
+      height: 1200
     },
     {
-      file: "",
+      file: "images/gallery/kurti-chudidhar-04.jpeg",
       plannedFile: "images/gallery/kurti-chudidhar-04.webp",
       category: "Kurti and chudidhar",
       title: "Chudidhar & Kurti 04",
-      alt: "Boutique tailored kurti with finishing details",
+      alt: "Deep forest green gold-leaf butti chudidhar with triple teardrop cutout neckline, beadwork accents, and champagne silk dupatta",
       aspect: "portrait",
-      width: 800,
-      height: 1000
+      width: 1115,
+      height: 1200
+    },
+    {
+      file: "images/gallery/kurti-chudidhar-05.jpeg",
+      plannedFile: "images/gallery/kurti-chudidhar-05.webp",
+      category: "Kurti and chudidhar",
+      title: "Chudidhar & Kurti 05",
+      alt: "Mustard-gold woven-butti silk kurti with sweetheart neckline paired with deep maroon pleated skirt hem and Kalamkari floral dupatta",
+      aspect: "portrait",
+      width: 896,
+      height: 1200
+    },
+    {
+      file: "images/gallery/kurti-chudidhar-06.jpeg?v=4",
+      plannedFile: "images/gallery/kurti-chudidhar-06.webp",
+      category: "Kurti and chudidhar",
+      title: "Chudidhar & Kurti 06",
+      alt: "Pastel peach-pink Chanderi silk straight chudidhar suit with mirror-work yoke, lace cuffs, and floral organza dupatta against a warm cream and sage boutique wall",
+      aspect: "portrait",
+      width: 896,
+      height: 1200
     },
 
-    // Lehenga and half saree (3)
+    // Lehenga and half saree (6)
     {
-      file: "",
+      file: "images/gallery/lehenga-half-saree-01.jpeg",
       plannedFile: "images/gallery/lehenga-half-saree-01.webp",
       category: "Lehenga and half saree",
       title: "Lehenga & Half Saree 01",
-      alt: "Custom stitched lehenga and blouse set",
+      alt: "Powder-blue tissue silk pleated half saree with gold zari sleeves and skirt border paired with charcoal scalloped embroidered voni at Grace Designer Pollachi",
       aspect: "portrait",
-      width: 800,
-      height: 1000
+      width: 670,
+      height: 1200
     },
     {
-      file: "",
+      file: "images/gallery/lehenga-half-saree-02.jpeg",
       plannedFile: "images/gallery/lehenga-half-saree-02.webp",
       category: "Lehenga and half saree",
       title: "Lehenga & Half Saree 02",
-      alt: "Traditional half saree and blouse stitching",
+      alt: "Lavender silk half saree with gold zari sleeves and skirt border, matching gold hip belt, and black sequined voni drape",
       aspect: "portrait",
-      width: 800,
-      height: 1000
+      width: 670,
+      height: 1200
     },
     {
-      file: "",
+      file: "images/gallery/lehenga-half-saree-03.jpeg",
       plannedFile: "images/gallery/lehenga-half-saree-03.webp",
       category: "Lehenga and half saree",
       title: "Lehenga & Half Saree 03",
-      alt: "Occasion wear gown and lehenga tailoring",
-      aspect: "landscape",
-      width: 1000,
-      height: 750
+      alt: "Coral-orange floral brocade pleated lehenga with turquoise border paired with emerald-teal Aari blouse and scalloped orange voni",
+      aspect: "portrait",
+      width: 670,
+      height: 1200
+    },
+    {
+      file: "images/gallery/lehenga-half-saree-04.jpeg",
+      plannedFile: "images/gallery/lehenga-half-saree-04.webp",
+      category: "Lehenga and half saree",
+      title: "Lehenga & Half Saree 04",
+      alt: "Rose-pink pleated tissue silk half saree with gold zari sleeves and skirt border paired with sage-green scalloped embroidered voni",
+      aspect: "portrait",
+      width: 630,
+      height: 1150
+    },
+    {
+      file: "images/gallery/lehenga-half-saree-05.jpeg",
+      plannedFile: "images/gallery/lehenga-half-saree-05.webp",
+      category: "Lehenga and half saree",
+      title: "Lehenga & Half Saree 05",
+      alt: "Ivory-cream tissue silk pleated half saree with antique gold zari sleeves and border styled with ruby-red sequined voni drape",
+      aspect: "portrait",
+      width: 896,
+      height: 1200
+    },
+    {
+      file: "images/gallery/lehenga-half-saree-06.jpeg?v=2",
+      plannedFile: "images/gallery/lehenga-half-saree-06.webp",
+      category: "Lehenga and half saree",
+      title: "Lehenga & Half Saree 06",
+      alt: "Canary-yellow pleated Kanchipuram silk half saree with bottle-green peacock zari temple border, brocade blouse, and gold-scalloped green voni",
+      aspect: "portrait",
+      width: 896,
+      height: 1200
     },
 
-    // Kidswear (3)
+    // Kidswear (6)
     {
-      file: "",
+      file: "images/gallery/kidswear-01.jpeg",
       plannedFile: "images/gallery/kidswear-01.webp",
       category: "Kidswear",
       title: "Kidswear Tailoring 01",
-      alt: "Custom stitched festive kidswear outfit",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      alt: "Mustard yellow pleated silk pattu pavadai paired with purple gold-zari paisley border blouse and tassels at Grace Designer Pollachi",
+      aspect: "landscape",
+      width: 1200,
+      height: 900
     },
     {
-      file: "",
+      file: "images/gallery/kidswear-02.jpeg",
       plannedFile: "images/gallery/kidswear-02.webp",
       category: "Kidswear",
       title: "Kidswear Tailoring 02",
-      alt: "Traditional children's silk skirt and blouse stitching",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      alt: "Royal blue and peacock-teal brocade silk kids pattu frock with beaded Aari sweetheart bodice and bow shoulder straps",
+      aspect: "landscape",
+      width: 1200,
+      height: 1097
     },
     {
-      file: "",
+      file: "images/gallery/kidswear-03.jpeg",
       plannedFile: "images/gallery/kidswear-03.webp",
       category: "Kidswear",
       title: "Kidswear Tailoring 03",
-      alt: "Custom kids frock and dress tailoring",
+      alt: "Red and deep maroon checkered silk kids pattu frock featuring scalloped neckline, gold floral motifs, and zari border",
       aspect: "landscape",
-      width: 1000,
-      height: 750
+      width: 1200,
+      height: 1097
     },
-
-    // Classes (3)
     {
-      file: "",
-      plannedFile: "images/gallery/classes-01.webp",
-      category: "Classes",
-      title: "Tailoring Class 01",
-      alt: "Hands-on tailoring class guided by Mrs. Mariya B",
+      file: "images/gallery/kidswear-04.jpeg",
+      plannedFile: "images/gallery/kidswear-04.webp",
+      category: "Kidswear",
+      title: "Kidswear Tailoring 04",
+      alt: "Emerald green pleated silk pattu pavadai with mango paisley gold zari border paired with beaded coral-pink sleeveless blouse and silk tassels",
       aspect: "landscape",
-      width: 1000,
-      height: 750
+      width: 1200,
+      height: 896
     },
     {
-      file: "",
-      plannedFile: "images/gallery/classes-02.webp",
-      category: "Classes",
-      title: "Tailoring Class 02",
-      alt: "Blouse and chudidhar pattern learning session",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      file: "images/gallery/kidswear-05.jpeg",
+      plannedFile: "images/gallery/kidswear-05.webp",
+      category: "Kidswear",
+      title: "Kidswear Tailoring 05",
+      alt: "Rani-pink silk bodice with gold bead Aari sweetheart neckline paired with lime-green gold brocade pleated kids frock and shoulder bows",
+      aspect: "landscape",
+      width: 1200,
+      height: 896
     },
     {
-      file: "",
-      plannedFile: "images/gallery/classes-03.webp",
-      category: "Classes",
-      title: "Tailoring Class 03",
-      alt: "In-person sewing practice at Grace Designer Pollachi",
-      aspect: "portrait",
-      width: 800,
-      height: 1000
+      file: "images/gallery/kidswear-06.jpeg",
+      plannedFile: "images/gallery/kidswear-06.webp",
+      category: "Kidswear",
+      title: "Kidswear Tailoring 06",
+      alt: "Close-up stitching detail of purple gold-zari paisley kids blouse back, handmade tassels, and crisp pleated mustard silk pattu pavadai",
+      aspect: "landscape",
+      width: 1040,
+      height: 780
     }
   ],
 

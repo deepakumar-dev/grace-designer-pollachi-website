@@ -110,7 +110,7 @@
       return '<div class="photo-slot ' + aspectClass + '">' + placeholderHtml + "</div>";
     }
 
-    const loadingAttr = eager ? "" : ' loading="lazy"';
+    const loadingAttr = eager ? ' fetchpriority="high"' : ' loading="lazy"';
     return (
       '<div class="photo-slot ' +
       aspectClass +
@@ -193,7 +193,9 @@
       url: DATA.siteUrl
     };
 
+    if (document.getElementById("local-business-jsonld")) return;
     const script = document.createElement("script");
+    script.id = "local-business-jsonld";
     script.type = "application/ld+json";
     script.textContent = JSON.stringify(schema);
     document.head.appendChild(script);
@@ -210,6 +212,8 @@
         .join(", ")
     );
   }
+
+  let updateThreadProgressFn = null;
 
   // Render Thread Progress Bar (Design Signature 2)
   function initThreadProgress() {
@@ -238,8 +242,29 @@
       }
     }
 
+    updateThreadProgressFn = updateProgress;
     window.addEventListener("scroll", updateProgress, { passive: true });
     updateProgress();
+  }
+
+  let closeMobileDrawerFn = null;
+
+  function updateNavActiveState(currentPage) {
+    const page = currentPage || document.body.dataset.page || "";
+    const pageMap = {};
+    NAV_ITEMS.forEach(function (item) {
+      pageMap[item.href] = item.page;
+    });
+    document
+      .querySelectorAll(".site-nav__link, .mobile-drawer__link")
+      .forEach(function (link) {
+        const href = link.getAttribute("href") || "";
+        if (pageMap[href] === page) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
   }
 
   // Render Sticky Header + Accessible Mobile Drawer
@@ -399,6 +424,7 @@
       }
     }
 
+    closeMobileDrawerFn = closeDrawer;
     openBtn.addEventListener("click", openDrawer);
     closeBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -502,7 +528,7 @@
       (DATA.email
         ? '        <li>Email: <a href="mailto:' +
           escapeHtml(DATA.email) +
-          '">' +
+          '" target="_blank" rel="noopener noreferrer">' +
           escapeHtml(DATA.email) +
           "</a></li>"
         : "") +
@@ -581,6 +607,7 @@
     modal.className = "call-modal";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-hidden", "true");
     modal.setAttribute("aria-labelledby", "call-modal-title");
     modal.innerHTML =
       '<div class="call-modal__card">' +
@@ -614,35 +641,68 @@
 
     let lastTrigger = null;
 
+    function getCallFocusables() {
+      return Array.prototype.slice.call(
+        modal.querySelectorAll('button:not([disabled]), a[href]')
+      );
+    }
+
     function openCallModal(trigger) {
       lastTrigger = trigger || null;
       modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
       const firstLink = modal.querySelector("a.call-option");
       if (firstLink) firstLink.focus();
     }
 
     function closeCallModal() {
       modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
       if (lastTrigger && typeof lastTrigger.focus === "function") {
         lastTrigger.focus();
       }
+      lastTrigger = null;
     }
 
     document.addEventListener("click", function (e) {
-      const opener = e.target.closest("[data-open-call-modal]");
+      const target = e.target && e.target.closest ? e.target : null;
+      if (!target && e.target !== modal) return;
+      const opener = target ? target.closest("[data-open-call-modal]") : null;
       if (opener) {
         e.preventDefault();
         openCallModal(opener);
         return;
       }
-      if (e.target.closest("[data-close-call-modal]") || e.target === modal) {
-        closeCallModal();
+      if ((target && target.closest("[data-close-call-modal]")) || e.target === modal) {
+        if (modal.classList.contains("is-open")) {
+          closeCallModal();
+        }
       }
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && modal.classList.contains("is-open")) {
+      if (!modal.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
         closeCallModal();
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = getCallFocusables();
+        if (!focusables.length) return;
+        const firstEl = focusables[0];
+        const lastEl = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === firstEl || !modal.contains(document.activeElement)) {
+            e.preventDefault();
+            lastEl.focus();
+          }
+        } else if (document.activeElement === lastEl || !modal.contains(document.activeElement)) {
+          e.preventDefault();
+          firstEl.focus();
+        }
       }
     });
   }
@@ -688,6 +748,8 @@
     document.querySelectorAll("[data-email-link]").forEach(function (el) {
       if (!DATA.email) return;
       el.setAttribute("href", "mailto:" + DATA.email);
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener noreferrer");
       if (!el.dataset.keepLabel) el.textContent = DATA.email;
     });
 
@@ -784,7 +846,7 @@
   // Render Service Cards
   function renderServiceCards(host, items) {
     host.innerHTML = items
-      .map(function (service) {
+      .map(function (service, idx) {
         const mediaHtml = service.photo
           ? '<div class="service-card__media">' +
             renderPhotoSlotMarkup({
@@ -792,7 +854,8 @@
               alt: service.name + " at " + DATA.businessName,
               width: 600,
               height: 450,
-              aspectClass: "photo-slot--landscape"
+              aspectClass: "photo-slot--landscape",
+              eager: idx < 4
             }) +
             "</div>"
           : "";
@@ -833,7 +896,7 @@
   // Render Shop Collection Cards
   function renderShopCollection(host) {
     host.innerHTML = DATA.shopCollection
-      .map(function (item) {
+      .map(function (item, idx) {
         const selectValue = "Shop: " + item.name;
         const mediaHtml = item.photo
           ? '<div class="service-card__media">' +
@@ -842,7 +905,8 @@
               alt: item.name + " available at " + DATA.businessName,
               width: 800,
               height: 1000,
-              aspectClass: "photo-slot--portrait"
+              aspectClass: "photo-slot--portrait",
+              eager: idx < 5
             }) +
             "</div>"
           : "";
@@ -947,8 +1011,14 @@
 
   // Global Site-Wide Page Video Background Controller (Inner Pages)
   let siteVideoController = null;
+  let cleanupSiteVideoBg = null;
 
   function initSiteVideoBackground() {
+    if (cleanupSiteVideoBg) {
+      cleanupSiteVideoBg();
+      cleanupSiteVideoBg = null;
+    }
+
     const page = document.body.dataset.page || "home";
     // Home renders a dedicated playing video inside every section band.
     if (page === "home") return;
@@ -974,9 +1044,9 @@
         ? DATA.customOrdersBackgroundImage.trim()
         : "";
     const galleryBgImg =
-      typeof DATA.galleryBackgroundImage === "string"
-        ? DATA.galleryBackgroundImage.trim()
-        : "";
+      typeof DATA.galleryBackgroundImage === "string" ? DATA.galleryBackgroundImage.trim() : "";
+    const aboutBgImg =
+      typeof DATA.aboutBackgroundImage === "string" ? DATA.aboutBackgroundImage.trim() : "";
 
     const PAGE_MEDIA_MAP = {
       services: servicesBgImg
@@ -997,7 +1067,9 @@
       classes: classesBgImg
         ? { video: "", poster: classesBgImg }
         : { video: DATA.classesVideo, poster: DATA.classesPoster },
-      about: { video: DATA.ctaVideo, poster: DATA.ctaPoster },
+      about: aboutBgImg
+        ? { video: "", poster: aboutBgImg }
+        : { video: DATA.ctaVideo, poster: DATA.ctaPoster },
       contact: { video: DATA.ctaVideo, poster: DATA.ctaPoster }
     };
 
@@ -1017,8 +1089,12 @@
     function isPosterOnly() {
       const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       const saveData = Boolean(connection && connection.saveData);
+      const slowNet = Boolean(
+        connection &&
+          (connection.effectiveType === "slow-2g" || connection.effectiveType === "2g")
+      );
       const prefersReduced = reducedMotionQuery ? reducedMotionQuery.matches : false;
-      return prefersReduced || saveData;
+      return prefersReduced || saveData || slowNet;
     }
 
     const host = document.createElement("div");
@@ -1032,6 +1108,7 @@
       posterImg.alt = "";
       posterImg.setAttribute("aria-hidden", "true");
       posterImg.decoding = "async";
+      posterImg.setAttribute("fetchpriority", "high");
       posterImg.addEventListener("error", function () {
         if (posterImg.parentNode) posterImg.parentNode.removeChild(posterImg);
       });
@@ -1041,9 +1118,11 @@
 
     let video = null;
     let bandActive = false;
+    let destroyed = false;
+    let videoDelayTimer = null;
 
     function syncPlayback() {
-      if (!video) return;
+      if (!video || destroyed) return;
       if (document.hidden || isPosterOnly() || bandActive) {
         if (!video.paused) video.pause();
       } else if (video.paused) {
@@ -1055,7 +1134,7 @@
     }
 
     function ensureVideo() {
-      if (video || !videoSrc || isPosterOnly()) return;
+      if (destroyed || video || !videoSrc || isPosterOnly()) return;
       video = document.createElement("video");
       video.className = "site-video-bg__media";
       video.muted = true;
@@ -1067,7 +1146,7 @@
       video.setAttribute("loop", "");
       video.setAttribute("autoplay", "");
       video.setAttribute("playsinline", "");
-      video.setAttribute("preload", "auto");
+      video.setAttribute("preload", "metadata");
       video.setAttribute("aria-hidden", "true");
 
       video.addEventListener("canplay", syncPlayback);
@@ -1090,7 +1169,10 @@
       syncPlayback();
     }
 
-    ensureVideo();
+    // Show instant poster immediately and defer heavy MP4 download until after paint
+    if (videoSrc && !isPosterOnly()) {
+      videoDelayTimer = window.setTimeout(ensureVideo, 450);
+    }
 
     document.addEventListener("visibilitychange", syncPlayback);
     function handleEnvChange() {
@@ -1107,10 +1189,39 @@
         syncPlayback();
       }
     };
+
+    cleanupSiteVideoBg = function () {
+      destroyed = true;
+      if (videoDelayTimer) {
+        window.clearTimeout(videoDelayTimer);
+        videoDelayTimer = null;
+      }
+      document.removeEventListener("visibilitychange", syncPlayback);
+      if (reducedMotionQuery && typeof reducedMotionQuery.removeEventListener === "function") {
+        reducedMotionQuery.removeEventListener("change", handleEnvChange);
+      }
+      if (video) {
+        try {
+          video.pause();
+          video.removeAttribute("src");
+          video.load();
+        } catch (_err) {}
+        video = null;
+      }
+      if (host.parentNode) host.parentNode.removeChild(host);
+      siteVideoController = null;
+    };
   }
+
+  let cleanupVideoBands = null;
 
   // Full-Width Decorative Video Bands (All Home Sections Cycling the 4 Studio Videos)
   function initVideoBands() {
+    if (cleanupVideoBands) {
+      cleanupVideoBands();
+      cleanupVideoBands = null;
+    }
+
     const bandEls = Array.prototype.slice.call(document.querySelectorAll("[data-video-band]"));
     if (!bandEls.length) return;
 
@@ -1121,8 +1232,12 @@
     function isPosterOnlyMode() {
       const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       const saveData = Boolean(connection && connection.saveData);
+      const slowNet = Boolean(
+        connection &&
+          (connection.effectiveType === "slow-2g" || connection.effectiveType === "2g")
+      );
       const prefersReduced = reducedMotionQuery ? reducedMotionQuery.matches : false;
-      return prefersReduced || saveData;
+      return prefersReduced || saveData || slowNet;
     }
 
     const heroBgImg =
@@ -1351,8 +1466,11 @@
       entries.push(entry);
     });
 
+    let preloadObserver = null;
+    let playbackObserver = null;
+
     if ("IntersectionObserver" in window) {
-      const preloadObserver = new IntersectionObserver(
+      preloadObserver = new IntersectionObserver(
         function (ioEntries) {
           ioEntries.forEach(function (ioEntry) {
             if (!ioEntry.isIntersecting) return;
@@ -1366,10 +1484,10 @@
             }
           });
         },
-        { rootMargin: "420px 0px", threshold: 0 }
+        { rootMargin: "220px 0px", threshold: 0 }
       );
 
-      const playbackObserver = new IntersectionObserver(
+      playbackObserver = new IntersectionObserver(
         function (ioEntries) {
           ioEntries.forEach(function (ioEntry) {
             const match = entries.find(function (e) {
@@ -1416,6 +1534,25 @@
     if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === "function") {
       reducedMotionQuery.addEventListener("change", handleEnvironmentChange);
     }
+
+    cleanupVideoBands = function () {
+      if (preloadObserver) preloadObserver.disconnect();
+      if (playbackObserver) playbackObserver.disconnect();
+      document.removeEventListener("visibilitychange", reconcileActiveVideo);
+      if (reducedMotionQuery && typeof reducedMotionQuery.removeEventListener === "function") {
+        reducedMotionQuery.removeEventListener("change", handleEnvironmentChange);
+      }
+      entries.forEach(function (entry) {
+        if (entry.video) {
+          try {
+            entry.video.pause();
+            entry.video.removeAttribute("src");
+            entry.video.load();
+          } catch (_err) {}
+          entry.video = null;
+        }
+      });
+    };
   }
 
   // Render About Page Photo Slots & Conditional Experience
@@ -1623,7 +1760,7 @@
           .join("");
 
         filterHost.addEventListener("click", function (e) {
-          const btn = e.target.closest("[data-filter-cat]");
+          const btn = e.target && e.target.closest ? e.target.closest("[data-filter-cat]") : null;
           if (!btn) return;
           activeCategory = btn.getAttribute("data-filter-cat");
           filterHost.querySelectorAll(".filter-btn").forEach(function (b) {
@@ -1677,9 +1814,6 @@
           mediaHtml +
           "</div>" +
           '<div class="lookbook-tile__overlay">' +
-          '  <span class="lookbook-tile__cat">' +
-          escapeHtml(item.category) +
-          "</span>" +
           '  <span class="lookbook-tile__title">' +
           escapeHtml(item.title) +
           "</span>" +
@@ -1699,6 +1833,18 @@
     });
   }
 
+  function getGalleryServiceName(category) {
+    const map = {
+      "Bridal blouse": "Bridal blouse",
+      "Aari work": "Aari / maggam handwork",
+      Blouses: "Blouse stitching",
+      "Kurti and chudidhar": "Chudidhar / salwar / kurti stitching",
+      "Lehenga and half saree": "Lehenga / half saree",
+      Kidswear: "Kidswear"
+    };
+    return map[category] || "";
+  }
+
   function ensureLightboxModal() {
     let lb = document.getElementById("lookbook-lightbox");
     if (lb) return lb;
@@ -1708,12 +1854,12 @@
     lb.className = "lightbox";
     lb.setAttribute("role", "dialog");
     lb.setAttribute("aria-modal", "true");
+    lb.setAttribute("aria-hidden", "true");
     lb.setAttribute("aria-labelledby", "lightbox-title");
     lb.innerHTML =
       '<div class="lightbox__dialog">' +
       '  <div class="lightbox__header">' +
       '    <div>' +
-      '      <div class="lightbox__meta" id="lightbox-category"></div>' +
       '      <h2 id="lightbox-title" style="margin:0;font-size:1.35rem;"></h2>' +
       "    </div>" +
       '    <button type="button" class="lightbox__close" id="lightbox-close-btn" aria-label="Close lightbox">' +
@@ -1726,6 +1872,9 @@
       '    <span id="lightbox-counter" class="tabular-nums" style="font-size:0.9rem;font-weight:600;color:var(--color-heading);"></span>' +
       '    <button type="button" class="btn btn--secondary btn--sm" id="lightbox-next-btn">Next</button>' +
       "  </div>" +
+      '  <div class="lightbox__footer">' +
+      '    <button type="button" class="btn btn--primary btn--sm" id="lightbox-enquire-btn" data-enquiry-type="Stitching order">Enquire About This Design</button>' +
+      "  </div>" +
       "</div>";
     document.body.appendChild(lb);
 
@@ -1736,15 +1885,87 @@
     lb.querySelector("#lightbox-next-btn").addEventListener("click", function () {
       stepLightbox(1);
     });
+    lb.querySelector("#lightbox-enquire-btn").addEventListener("click", function () {
+      const item = currentLightboxItems[currentLightboxIndex];
+      const returnTrigger = lightboxTriggerEl;
+      const serviceName = item ? getGalleryServiceName(item.category) : "";
+      const note = item
+        ? "Hi, I would like to enquire about " + item.title + " (" + item.category + ")."
+        : "";
+      closeLightbox(true);
+      if (typeof window.__openGraceEnquiryModal === "function") {
+        window.__openGraceEnquiryModal({
+          trigger: returnTrigger,
+          enquiryType: "Stitching order",
+          enquiryService: serviceName,
+          enquiryMessage: note
+        });
+      }
+    });
     lb.addEventListener("click", function (e) {
       if (e.target === lb) closeLightbox();
     });
 
+    let touchStartX = null;
+    const stageEl = lb.querySelector("#lightbox-stage");
+    if (stageEl) {
+      stageEl.addEventListener(
+        "touchstart",
+        function (e) {
+          if (e.touches && e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+          }
+        },
+        { passive: true }
+      );
+      stageEl.addEventListener(
+        "touchend",
+        function (e) {
+          if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          touchStartX = null;
+          if (Math.abs(dx) > 45) {
+            stepLightbox(dx < 0 ? 1 : -1);
+          }
+        },
+        { passive: true }
+      );
+    }
+
     document.addEventListener("keydown", function (e) {
       if (!lb.classList.contains("is-open")) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") stepLightbox(-1);
-      if (e.key === "ArrowRight") stepLightbox(1);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeLightbox();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepLightbox(-1);
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepLightbox(1);
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = Array.prototype.slice.call(
+          lb.querySelectorAll("button:not([disabled])")
+        );
+        if (!focusables.length) return;
+        const firstEl = focusables[0];
+        const lastEl = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === firstEl || !lb.contains(document.activeElement)) {
+            e.preventDefault();
+            lastEl.focus();
+          }
+        } else if (document.activeElement === lastEl || !lb.contains(document.activeElement)) {
+          e.preventDefault();
+          firstEl.focus();
+        }
+      }
     });
 
     return lb;
@@ -1755,10 +1976,15 @@
     const item = currentLightboxItems[currentLightboxIndex];
     if (!item) return;
 
-    lb.querySelector("#lightbox-category").textContent = item.category;
     lb.querySelector("#lightbox-title").textContent = item.title;
     lb.querySelector("#lightbox-counter").textContent =
       currentLightboxIndex + 1 + " / " + currentLightboxItems.length;
+
+    const prevBtn = lb.querySelector("#lightbox-prev-btn");
+    const nextBtn = lb.querySelector("#lightbox-next-btn");
+    const hasMultiple = currentLightboxItems.length > 1;
+    if (prevBtn) prevBtn.disabled = !hasMultiple;
+    if (nextBtn) nextBtn.disabled = !hasMultiple;
 
     const stage = lb.querySelector("#lightbox-stage");
     if (item.file) {
@@ -1793,22 +2019,26 @@
     const lb = ensureLightboxModal();
     updateLightboxContent();
     lb.classList.add("is-open");
+    lb.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
     lb.querySelector("#lightbox-close-btn").focus();
   }
 
   function stepLightbox(delta) {
-    if (!currentLightboxItems.length) return;
+    if (currentLightboxItems.length <= 1) return;
     currentLightboxIndex =
       (currentLightboxIndex + delta + currentLightboxItems.length) %
       currentLightboxItems.length;
     updateLightboxContent();
   }
 
-  function closeLightbox() {
+  function closeLightbox(skipRestoreFocus) {
     const lb = document.getElementById("lookbook-lightbox");
     if (!lb) return;
     lb.classList.remove("is-open");
-    if (lightboxTriggerEl && typeof lightboxTriggerEl.focus === "function") {
+    lb.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (!skipRestoreFocus && lightboxTriggerEl && typeof lightboxTriggerEl.focus === "function") {
       lightboxTriggerEl.focus();
     }
   }
@@ -1868,7 +2098,7 @@
         .join("");
 
       faqHost.addEventListener("click", function (e) {
-        const btn = e.target.closest(".faq-item__btn");
+        const btn = e.target && e.target.closest ? e.target.closest(".faq-item__btn") : null;
         if (!btn) return;
         const expanded = btn.getAttribute("aria-expanded") === "true";
         const panel = document.getElementById(btn.getAttribute("aria-controls"));
@@ -1944,14 +2174,117 @@
     }
   }
 
+  function buildMailtoUrl(email, subject, body) {
+    const addr = String(email || "").trim();
+    if (!addr) return "";
+    const params = [];
+    if (subject) params.push("subject=" + encodeURIComponent(subject));
+    if (body) params.push("body=" + encodeURIComponent(body));
+    return "mailto:" + addr + (params.length ? "?" + params.join("&") : "");
+  }
+
+  function buildGmailComposeUrl(email, subject, body) {
+    const addr = String(email || "").trim();
+    if (!addr) return "";
+    const params = ["view=cm", "fs=1", "to=" + encodeURIComponent(addr)];
+    if (subject) params.push("su=" + encodeURIComponent(subject));
+    if (body) params.push("body=" + encodeURIComponent(body));
+    return "https://mail.google.com/mail/?" + params.join("&");
+  }
+
+  function buildFormDataFromObject(fields) {
+    const fd = new FormData();
+    Object.keys(fields || {}).forEach(function (key) {
+      const val = fields[key];
+      if (val !== undefined && val !== null && val !== "") {
+        fd.append(key, String(val));
+      }
+    });
+    return fd;
+  }
+
+  function isDeliverySuccess(data) {
+    return Boolean(data && (data.success === true || data.success === "true"));
+  }
+
+  function postFormEndpoint(url, fields, useAcceptHeader) {
+    const fetchOpts = {
+      method: "POST",
+      body: buildFormDataFromObject(fields)
+    };
+    if (useAcceptHeader !== false) {
+      fetchOpts.headers = { Accept: "application/json" };
+    }
+    return fetch(url, fetchOpts).then(function (res) {
+      return res.text().then(function (text) {
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch (_err) {
+          data = null;
+        }
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    });
+  }
+
+  function submitMailWithFailover(opts) {
+    const web3Fields = opts.web3Fields || null;
+    const formSubmitFields = opts.formSubmitFields || null;
+    const hasWeb3Key = Boolean(
+      DATA.formEndpoint &&
+        DATA.formAccessKey &&
+        DATA.formAccessKey !== "TO_CONFIRM_FORM_KEY" &&
+        web3Fields
+    );
+
+    function tryFormSubmit() {
+      if (!DATA.email || !formSubmitFields) {
+        return Promise.resolve({ delivered: false, needsActivation: false });
+      }
+      const fsEndpoint =
+        "https://formsubmit.co/ajax/" + encodeURIComponent(String(DATA.email).trim());
+      return postFormEndpoint(fsEndpoint, formSubmitFields, true)
+        .then(function (resp) {
+          if (resp.ok && isDeliverySuccess(resp.data)) {
+            return { delivered: true, provider: "formsubmit" };
+          }
+          const msg = (resp.data && resp.data.message) || "";
+          return {
+            delivered: false,
+            needsActivation: /activation|activate/i.test(msg),
+            message: msg
+          };
+        })
+        .catch(function () {
+          return { delivered: false, needsActivation: false };
+        });
+    }
+
+    if (hasWeb3Key) {
+      return postFormEndpoint(DATA.formEndpoint, web3Fields, true)
+        .then(function (resp) {
+          if (resp.ok && isDeliverySuccess(resp.data)) {
+            return { delivered: true, provider: "web3forms" };
+          }
+          return tryFormSubmit();
+        })
+        .catch(function () {
+          return tryFormSubmit();
+        });
+    }
+
+    return tryFormSubmit();
+  }
+
   function setupFeedbackForm(form) {
-    if (!form) return;
+    if (!form || form.dataset.bound === "1") return;
+    form.dataset.bound = "1";
 
     const nameInput = form.querySelector('input[name="name"]');
     const phoneInput = form.querySelector('input[name="phone"]');
     const messageInput = form.querySelector('textarea[name="message"]');
     const consentInput = form.querySelector('input[name="consent_publish"]');
-
     const nameError = form.querySelector('[data-error-for="name"]');
     const phoneError = form.querySelector('[data-error-for="phone"]');
     const messageError = form.querySelector('[data-error-for="message"]');
@@ -1962,6 +2295,7 @@
 
     function normalizePhone(raw) {
       let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 14 && digits.startsWith("0091")) digits = digits.slice(4);
       if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
       if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
       return digits;
@@ -1986,9 +2320,9 @@
       const rawPhone = phoneInput ? phoneInput.value.trim() : "";
       if (rawPhone) {
         const phoneDigits = normalizePhone(rawPhone);
-        if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
+        if (!/^\d{10}$/.test(phoneDigits)) {
           if (phoneError) {
-            phoneError.textContent = "Please enter a valid 10-digit Indian mobile number, or leave this blank.";
+            phoneError.textContent = "Please enter a valid 10-digit phone number, or leave this blank.";
           }
           if (!firstInvalid && phoneInput) firstInvalid = phoneInput;
           valid = false;
@@ -2041,10 +2375,94 @@
       );
     }
 
+    function renderFeedbackError(leadMessage) {
+      if (!statusBox) return;
+      statusBox.className = "form-status form-status--error";
+      const subjectText = "Customer Feedback - " + DATA.businessName;
+      const bodyText = buildFeedbackWhatsAppMessage();
+      const gmailHref = buildGmailComposeUrl(DATA.email, subjectText, bodyText);
+      const mailtoHref = buildMailtoUrl(DATA.email, subjectText, bodyText);
+      const waHref = buildWhatsAppUrl(bodyText);
+      const actions = [];
+      if (gmailHref) {
+        actions.push(
+          '<a class="btn btn--primary btn--sm" href="' +
+            escapeHtml(gmailHref) +
+            '" target="_blank" rel="noopener noreferrer">Send via Gmail</a>'
+        );
+      }
+      if (mailtoHref) {
+        actions.push(
+          '<a class="btn btn--secondary btn--sm" href="' +
+            escapeHtml(mailtoHref) +
+            '" target="_blank" rel="noopener noreferrer">Open Email App</a>'
+        );
+      }
+      actions.push(
+        '<a class="btn btn--secondary btn--sm" href="' +
+          escapeHtml(waHref) +
+          '" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>'
+      );
+      statusBox.innerHTML =
+        '<p class="form-status__text">' +
+        escapeHtml(leadMessage) +
+        "</p>" +
+        '<div class="form-status__actions">' +
+        actions.join("") +
+        "</div>";
+      if (typeof statusBox.scrollIntoView === "function") {
+        statusBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    if (nameInput && nameError) {
+      nameInput.addEventListener("input", function () {
+        if (nameInput.value.trim()) nameError.textContent = "";
+      });
+    }
+    if (phoneInput && phoneError) {
+      phoneInput.addEventListener("input", function () {
+        const raw = phoneInput.value.trim();
+        if (!raw || /^\d{10}$/.test(normalizePhone(raw))) phoneError.textContent = "";
+      });
+    }
+    if (messageInput && messageError) {
+      messageInput.addEventListener("input", function () {
+        if (messageInput.value.trim().length >= 5) messageError.textContent = "";
+      });
+    }
+    if (consentInput && consentError) {
+      consentInput.addEventListener("change", function () {
+        if (consentInput.checked) consentError.textContent = "";
+      });
+    }
+
+    function syncFeedbackWaHref() {
+      if (!waBtn) return "";
+      const url = buildWhatsAppUrl(buildFeedbackWhatsAppMessage());
+      if (waBtn.tagName === "A") {
+        waBtn.setAttribute("href", url);
+        waBtn.setAttribute("target", "_blank");
+        waBtn.setAttribute("rel", "noopener noreferrer");
+      }
+      return url;
+    }
+
     if (waBtn) {
-      waBtn.addEventListener("click", function () {
-        const url = buildWhatsAppUrl(buildFeedbackWhatsAppMessage());
-        window.open(url, "_blank", "noopener,noreferrer");
+      syncFeedbackWaHref();
+      ["input", "change"].forEach(function (evt) {
+        form.addEventListener(evt, syncFeedbackWaHref);
+      });
+      waBtn.addEventListener("click", function (e) {
+        const url = syncFeedbackWaHref();
+        if (waBtn.tagName !== "A") {
+          e.preventDefault();
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.click();
+        }
       });
     }
 
@@ -2063,17 +2481,10 @@
 
       if (!validateFeedbackForm()) return;
 
-      const emailHint = DATA.email ? " or email " + DATA.email : "";
-      const fallbackHint = waBtn
-        ? "Please click 'Send on WhatsApp instead' below, call us directly" + emailHint + "."
-        : "Please use the WhatsApp button at the bottom right, call us directly" + emailHint + ".";
-
-      if (!DATA.formAccessKey || DATA.formAccessKey === "TO_CONFIRM_FORM_KEY") {
-        if (statusBox) {
-          statusBox.className = "form-status form-status--error";
-          statusBox.textContent =
-            "Online feedback forwarding is not activated yet. " + fallbackHint;
-        }
+      if (!DATA.email && (!DATA.formAccessKey || DATA.formAccessKey === "TO_CONFIRM_FORM_KEY")) {
+        renderFeedbackError(
+          "Online feedback forwarding is not activated yet. Send your feedback directly via Email App or WhatsApp below:"
+        );
         return;
       }
 
@@ -2085,49 +2496,62 @@
         submitBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Sending...';
       }
 
+      const customerName = nameInput.value.trim();
       const rawPhone = phoneInput ? phoneInput.value.trim() : "";
-      const payload = {
-        access_key: DATA.formAccessKey,
-        subject: "New Customer Feedback - " + DATA.businessName,
-        from_name: nameInput.value.trim(),
-        name: nameInput.value.trim(),
-        phone: rawPhone ? normalizePhone(rawPhone) : "",
-        enquiry_type: "Review or feedback",
-        message: messageInput.value.trim(),
-        consent_to_show_on_website: "Yes"
-      };
+      const phoneVal = rawPhone ? normalizePhone(rawPhone) : "Not provided";
+      const feedbackMsg = messageInput.value.trim();
+      const subjectLine = "Customer Feedback - " + customerName + " (" + DATA.businessName + ")";
 
-      fetch(DATA.formEndpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
+      submitMailWithFailover({
+        web3Fields: {
+          access_key: DATA.formAccessKey,
+          subject: subjectLine,
+          from_name: DATA.businessName,
+          name: customerName,
+          phone: phoneVal,
+          enquiry_type: "Review or feedback",
+          message: feedbackMsg,
+          consent_to_show_on_website: "Yes"
         },
-        body: JSON.stringify(payload)
+        formSubmitFields: {
+          _subject: subjectLine,
+          _template: "table",
+          _captcha: "false",
+          name: customerName,
+          phone: phoneVal,
+          enquiry_type: "Review or feedback",
+          message: feedbackMsg,
+          consent_to_show_on_website: "Yes"
+        }
       })
-        .then(function (res) {
-          return res.json().then(function (data) {
-            return { ok: res.ok, data: data };
-          });
-        })
-        .then(function (resp) {
-          if (resp.ok && resp.data && resp.data.success) {
+        .then(function (result) {
+          if (result && result.delivered) {
             if (statusBox) {
               statusBox.className = "form-status form-status--success";
               statusBox.textContent =
                 "Thank you for your feedback! We appreciate you taking the time to share your experience.";
+              if (typeof statusBox.scrollIntoView === "function") {
+                statusBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }
             }
             form.reset();
+            syncFeedbackWaHref();
+          } else if (result && result.needsActivation && DATA.email) {
+            renderFeedbackError(
+              "One-time email activation required: please check " +
+                DATA.email +
+                " (Inbox or Spam) and click the 'Activate Form' link, then submit again. Meanwhile, send directly below:"
+            );
           } else {
-            throw new Error((resp.data && resp.data.message) || "Submission unsuccessful");
+            renderFeedbackError(
+              "Online feedback forwarding is temporarily unavailable here. Use Email App or WhatsApp below to send your message right away:"
+            );
           }
         })
         .catch(function () {
-          if (statusBox) {
-            statusBox.className = "form-status form-status--error";
-            statusBox.textContent =
-              "We could not send your feedback right now. " + fallbackHint;
-          }
+          renderFeedbackError(
+            "Online feedback forwarding is temporarily unavailable here. Use Email App or WhatsApp below to send your message right away:"
+          );
         })
         .finally(function () {
           isFeedbackSubmitting = false;
@@ -2276,19 +2700,69 @@
 
   // Bind Validation, Honeypot & Submission to Any Enquiry Form
   function setupEnquiryForm(form) {
-    if (!form) return;
+    if (!form || form.dataset.bound === "1") return;
+    form.dataset.bound = "1";
 
     const serviceSelect = form.querySelector('select[name="service"]');
+    const typeSelect = form.querySelector('select[name="enquiry_type"]');
+    const defaultService = form.getAttribute("data-default-service") || "";
+    const defaultType = form.getAttribute("data-default-type") || "";
+
+    const serviceNames = DATA.services.map(function (s) {
+      return s.name;
+    });
+    const classNames = DATA.classes.highlights.slice();
+    const shopNames = DATA.shopCollection.map(function (item) {
+      return "Shop: " + item.name;
+    });
+
     if (serviceSelect) {
       populateServiceSelectOptions(serviceSelect);
-      const preselect = form.getAttribute("data-default-service");
-      if (preselect) serviceSelect.value = preselect;
+      if (defaultService) serviceSelect.value = defaultService;
     }
 
-    const typeSelect = form.querySelector('select[name="enquiry_type"]');
-    const defaultType = form.getAttribute("data-default-type");
     if (typeSelect && defaultType) {
       typeSelect.value = defaultType;
+    }
+
+    if (typeSelect && serviceSelect) {
+      serviceSelect.addEventListener("change", function () {
+        const val = serviceSelect.value;
+        if (!val || val === "Other") return;
+        if (classNames.indexOf(val) !== -1) {
+          typeSelect.value = "Tailoring class";
+        } else if (shopNames.indexOf(val) !== -1) {
+          typeSelect.value = "Shop / boutique purchase";
+        } else if (serviceNames.indexOf(val) !== -1) {
+          typeSelect.value = "Stitching order";
+        }
+      });
+
+      typeSelect.addEventListener("change", function () {
+        const chosenType = typeSelect.value;
+        const curService = serviceSelect.value;
+        if (chosenType === "Tailoring class") {
+          if (classNames.indexOf(curService) === -1 && classNames.length) {
+            serviceSelect.value = classNames[0];
+          }
+        } else if (chosenType === "Shop / boutique purchase") {
+          if (shopNames.indexOf(curService) === -1 && shopNames.length) {
+            serviceSelect.value = shopNames[0];
+          }
+        } else if (chosenType === "Stitching order") {
+          if (
+            curService &&
+            serviceNames.indexOf(curService) === -1 &&
+            curService !== "Other"
+          ) {
+            serviceSelect.value = "";
+          }
+        } else if (chosenType === "Other") {
+          if (curService && curService !== "Other") {
+            serviceSelect.value = "Other";
+          }
+        }
+      });
     }
 
     const nameInput = form.querySelector('input[name="name"]');
@@ -2305,6 +2779,7 @@
 
     function normalizePhone(raw) {
       let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 14 && digits.startsWith("0091")) digits = digits.slice(4);
       if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
       if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
       return digits;
@@ -2326,7 +2801,7 @@
     }
     if (phoneInput && phoneError) {
       phoneInput.addEventListener("input", function () {
-        if (/^[6-9]\d{9}$/.test(normalizePhone(phoneInput.value))) phoneError.textContent = "";
+        if (/^\d{10}$/.test(normalizePhone(phoneInput.value))) phoneError.textContent = "";
       });
     }
     if (messageInput && messageError) {
@@ -2358,9 +2833,9 @@
       }
 
       const phoneDigits = normalizePhone(phoneInput ? phoneInput.value : "");
-      if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
+      if (!/^\d{10}$/.test(phoneDigits)) {
         if (phoneError) {
-          phoneError.textContent = "Please enter a valid 10-digit Indian mobile number.";
+          phoneError.textContent = "Please enter a valid 10-digit phone number.";
         }
         if (!firstInvalid && phoneInput) firstInvalid = phoneInput;
         valid = false;
@@ -2373,8 +2848,13 @@
         valid = false;
       }
 
-      if (firstInvalid && typeof firstInvalid.focus === "function") {
-        firstInvalid.focus();
+      if (firstInvalid) {
+        if (typeof firstInvalid.scrollIntoView === "function") {
+          firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (typeof firstInvalid.focus === "function") {
+          firstInvalid.focus();
+        }
       }
       return valid;
     }
@@ -2416,10 +2896,80 @@
       );
     }
 
+    function getEnquiryEmailSubject() {
+      const selectedType = (typeSelect && typeSelect.value) || "Customer Enquiry";
+      const selectedService = serviceSelect && serviceSelect.value ? serviceSelect.value : "";
+      const subjectParts = ["Enquiry - " + DATA.businessName, selectedType];
+      if (selectedService && selectedService !== "Other") subjectParts.push(selectedService);
+      return subjectParts.join(" | ");
+    }
+
+    function renderEnquiryError(leadMessage) {
+      if (!statusBox) return;
+      statusBox.className = "form-status form-status--error";
+      const subjectText = getEnquiryEmailSubject();
+      const bodyText = buildFormWhatsAppMessage();
+      const gmailHref = buildGmailComposeUrl(DATA.email, subjectText, bodyText);
+      const mailtoHref = buildMailtoUrl(DATA.email, subjectText, bodyText);
+      const waHref = buildWhatsAppUrl(bodyText);
+      const actions = [];
+      if (gmailHref) {
+        actions.push(
+          '<a class="btn btn--primary btn--sm" href="' +
+            escapeHtml(gmailHref) +
+            '" target="_blank" rel="noopener noreferrer">Send via Gmail</a>'
+        );
+      }
+      if (mailtoHref) {
+        actions.push(
+          '<a class="btn btn--secondary btn--sm" href="' +
+            escapeHtml(mailtoHref) +
+            '" target="_blank" rel="noopener noreferrer">Open Email App</a>'
+        );
+      }
+      actions.push(
+        '<a class="btn btn--secondary btn--sm" href="' +
+          escapeHtml(waHref) +
+          '" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>'
+      );
+      statusBox.innerHTML =
+        '<p class="form-status__text">' +
+        escapeHtml(leadMessage) +
+        "</p>" +
+        '<div class="form-status__actions">' +
+        actions.join("") +
+        "</div>";
+      if (typeof statusBox.scrollIntoView === "function") {
+        statusBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function syncEnquiryWaHref() {
+      if (!waBackupBtn) return "";
+      const url = buildWhatsAppUrl(buildFormWhatsAppMessage());
+      if (waBackupBtn.tagName === "A") {
+        waBackupBtn.setAttribute("href", url);
+        waBackupBtn.setAttribute("target", "_blank");
+        waBackupBtn.setAttribute("rel", "noopener noreferrer");
+      }
+      return url;
+    }
+
     if (waBackupBtn) {
-      waBackupBtn.addEventListener("click", function () {
-        const url = buildWhatsAppUrl(buildFormWhatsAppMessage());
-        window.open(url, "_blank", "noopener,noreferrer");
+      syncEnquiryWaHref();
+      ["input", "change"].forEach(function (evt) {
+        form.addEventListener(evt, syncEnquiryWaHref);
+      });
+      waBackupBtn.addEventListener("click", function (e) {
+        const url = syncEnquiryWaHref();
+        if (waBackupBtn.tagName !== "A") {
+          e.preventDefault();
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.click();
+        }
       });
     }
 
@@ -2439,17 +2989,10 @@
 
       if (!validateForm()) return;
 
-      const emailHint = DATA.email ? " or email " + DATA.email : "";
-      const fallbackHint = waBackupBtn
-        ? "Please click 'Send this on WhatsApp instead' below, call us directly" + emailHint + "."
-        : "Please use the WhatsApp button at the bottom right, call us directly" + emailHint + ".";
-
-      if (!DATA.formAccessKey || DATA.formAccessKey === "TO_CONFIRM_FORM_KEY") {
-        if (statusBox) {
-          statusBox.className = "form-status form-status--error";
-          statusBox.textContent =
-            "Online email forwarding is not activated yet. " + fallbackHint;
-        }
+      if (!DATA.email && (!DATA.formAccessKey || DATA.formAccessKey === "TO_CONFIRM_FORM_KEY")) {
+        renderEnquiryError(
+          "Online email forwarding is not activated yet. Send your enquiry directly using Email App or WhatsApp below:"
+        );
         return;
       }
 
@@ -2463,55 +3006,72 @@
 
       const customerName = nameInput ? nameInput.value.trim() : "";
       const customerEmail = emailInput ? emailInput.value.trim() : "";
+      const customerPhone = normalizePhone(phoneInput ? phoneInput.value : "");
       const selectedType = typeSelect ? typeSelect.value : "";
-      const selectedService = serviceSelect && serviceSelect.value ? serviceSelect.value : selectedType || "General Enquiry";
+      const selectedService =
+        serviceSelect && serviceSelect.value ? serviceSelect.value : selectedType || "General Enquiry";
+      const preferredTime = (form.querySelector('select[name="preferred_time"]') || {}).value || "";
+      const customerMessage = messageInput ? messageInput.value.trim() : "";
+      const subjectLine = "New Enquiry: " + selectedService + " - " + customerName;
 
-      const payload = {
-        access_key: DATA.formAccessKey,
-        subject: "New Customer Enquiry - Grace Designer Pollachi",
-        from_name: customerName,
-        replyto: customerEmail,
-        name: customerName,
-        email: customerEmail,
-        phone: normalizePhone(phoneInput ? phoneInput.value : ""),
-        enquiry_type: selectedType,
-        service_required: selectedService,
-        preferred_time: (form.querySelector('select[name="preferred_time"]') || {}).value || "",
-        message: messageInput ? messageInput.value.trim() : ""
-      };
-
-      fetch(DATA.formEndpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
+      submitMailWithFailover({
+        web3Fields: {
+          access_key: DATA.formAccessKey,
+          subject: subjectLine,
+          from_name: DATA.businessName,
+          replyto: customerEmail,
+          name: customerName,
+          email: customerEmail,
+          phone: customerPhone,
+          enquiry_type: selectedType,
+          service_required: selectedService,
+          preferred_time: preferredTime,
+          message: customerMessage
         },
-        body: JSON.stringify(payload)
+        formSubmitFields: {
+          _subject: subjectLine,
+          _replyto: customerEmail,
+          _template: "table",
+          _captcha: "false",
+          name: customerName,
+          email: customerEmail,
+          phone: customerPhone,
+          enquiry_type: selectedType,
+          service_required: selectedService,
+          preferred_time: preferredTime,
+          message: customerMessage
+        }
       })
-        .then(function (res) {
-          return res.json().then(function (data) {
-            return { ok: res.ok, data: data };
-          });
-        })
-        .then(function (resp) {
-          if (resp.ok && resp.data && resp.data.success) {
+        .then(function (result) {
+          if (result && result.delivered) {
             if (statusBox) {
               statusBox.className = "form-status form-status--success";
               statusBox.textContent =
                 "Thank you! Your enquiry has been sent to Grace Designer Pollachi. We will contact you shortly.";
+              if (typeof statusBox.scrollIntoView === "function") {
+                statusBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }
             }
             form.reset();
             if (typeSelect && defaultType) typeSelect.value = defaultType;
+            if (serviceSelect && defaultService) serviceSelect.value = defaultService;
+            syncEnquiryWaHref();
+          } else if (result && result.needsActivation && DATA.email) {
+            renderEnquiryError(
+              "One-time email activation required: please check " +
+                DATA.email +
+                " (Inbox or Spam) and click the 'Activate Form' link, then submit again. Meanwhile, send directly below:"
+            );
           } else {
-            throw new Error((resp.data && resp.data.message) || "Submission unsuccessful");
+            renderEnquiryError(
+              "Online email forwarding is temporarily unavailable here. Use Email App or WhatsApp below to send your enquiry with your details filled in:"
+            );
           }
         })
         .catch(function () {
-          if (statusBox) {
-            statusBox.className = "form-status form-status--error";
-            statusBox.textContent =
-              "We could not send your message right now. " + fallbackHint;
-          }
+          renderEnquiryError(
+            "Online email forwarding is temporarily unavailable here. Use Email App or WhatsApp below to send your enquiry with your details filled in:"
+          );
         })
         .finally(function () {
           isSubmitting = false;
@@ -2533,6 +3093,7 @@
       modal.className = "enquiry-modal";
       modal.setAttribute("role", "dialog");
       modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-hidden", "true");
       modal.setAttribute("aria-labelledby", "enquiry-modal-title");
       modal.innerHTML =
         '<div class="enquiry-modal__card">' +
@@ -2594,7 +3155,7 @@
         '    <div class="form-status is-hidden" data-form-status aria-live="polite"></div>' +
         '    <div class="btn-group">' +
         '      <button type="submit" class="btn btn--primary">Send Email Enquiry</button>' +
-        '      <button type="button" class="btn btn--secondary" data-form-whatsapp-backup>Send this on WhatsApp instead</button>' +
+        '      <a href="#" class="btn btn--secondary" target="_blank" rel="noopener noreferrer" data-form-whatsapp-backup>Send this on WhatsApp instead</a>' +
         "    </div>" +
         "  </form>" +
         "</div>";
@@ -2602,9 +3163,13 @@
     }
 
     const modalForm = modal.querySelector("[data-enquiry-modal-form]");
+    if (modalForm) {
+      setupEnquiryForm(modalForm);
+    }
     const typeSelect = modal.querySelector('select[name="enquiry_type"]');
     const serviceSelect = modal.querySelector('select[name="service"]');
     const nameInput = modal.querySelector('input[name="name"]');
+    const messageInput = modal.querySelector('textarea[name="message"]');
     const statusBox = modal.querySelector("[data-form-status]");
     const nameError = modal.querySelector('[data-error-for="name"]');
     const emailError = modal.querySelector('[data-error-for="email"]');
@@ -2624,7 +3189,13 @@
         });
     }
 
-    function openEnquiryModal(trigger) {
+    function openEnquiryModal(triggerOrOpts) {
+      const opts =
+        triggerOrOpts && triggerOrOpts.nodeType !== 1 && typeof triggerOrOpts === "object"
+          ? triggerOrOpts
+          : { trigger: triggerOrOpts };
+      const trigger = opts.trigger || null;
+
       // Close mobile drawer if trigger originated from inside it and restore focus to menu button
       const drawer = document.getElementById("mobile-drawer");
       const menuBtn = document.getElementById("menu-toggle-btn");
@@ -2650,19 +3221,43 @@
       if (messageError) messageError.textContent = "";
 
       const requestedType =
-        (trigger && trigger.getAttribute("data-enquiry-type")) || "Stitching order";
+        opts.enquiryType ||
+        (trigger && trigger.getAttribute("data-enquiry-type")) ||
+        "Stitching order";
       const requestedService =
-        (trigger && trigger.getAttribute("data-enquiry-service")) || "";
+        opts.enquiryService !== undefined
+          ? opts.enquiryService
+          : (trigger && trigger.getAttribute("data-enquiry-service")) || "";
+      const requestedMessage =
+        opts.enquiryMessage ||
+        (trigger && trigger.getAttribute("data-enquiry-message")) ||
+        "";
 
       if (typeSelect) {
         typeSelect.value = requestedType;
+        if (typeSelect.value !== requestedType) typeSelect.value = "Stitching order";
       }
       if (serviceSelect) {
+        if (!serviceSelect.options.length) {
+          populateServiceSelectOptions(serviceSelect);
+        }
         serviceSelect.value = requestedService;
+        if (requestedService && serviceSelect.value !== requestedService) {
+          serviceSelect.value = "";
+        }
+      }
+      if (messageInput && requestedMessage) {
+        messageInput.value = requestedMessage;
+      }
+      if (modalForm) {
+        modalForm.dispatchEvent(new Event("change"));
       }
 
       modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
+      const modalCard = modal.querySelector(".enquiry-modal__card");
+      if (modalCard) modalCard.scrollTop = 0;
       if (nameInput) {
         nameInput.focus();
       } else {
@@ -2671,8 +3266,11 @@
       }
     }
 
+    window.__openGraceEnquiryModal = openEnquiryModal;
+
     function closeEnquiryModal() {
       modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
       if (lastTrigger && typeof lastTrigger.focus === "function") {
         lastTrigger.focus();
@@ -2681,13 +3279,15 @@
     }
 
     document.addEventListener("click", function (e) {
-      const opener = e.target.closest("[data-open-enquiry-modal]");
+      const target = e.target && e.target.closest ? e.target : null;
+      if (!target && e.target !== modal) return;
+      const opener = target ? target.closest("[data-open-enquiry-modal]") : null;
       if (opener) {
         e.preventDefault();
         openEnquiryModal(opener);
         return;
       }
-      if (e.target.closest("[data-close-enquiry-modal]") || e.target === modal) {
+      if ((target && target.closest("[data-close-enquiry-modal]")) || e.target === modal) {
         if (modal.classList.contains("is-open")) {
           closeEnquiryModal();
         }
@@ -2719,16 +3319,33 @@
     });
   }
 
-  // Initialize Enquiry Forms (Popup Modal + Contact & Classes Pages)
+  // Initialize Enquiry Forms (Popup Modal once + inline forms inside main content)
   function initEnquiryForms() {
     initEnquiryModal();
-    document.querySelectorAll("[data-enquiry-form]").forEach(function (form) {
+    initPageEnquiryForms();
+  }
+
+  function initPageEnquiryForms() {
+    const scope = document.getElementById("main-content") || document;
+    scope.querySelectorAll("[data-enquiry-form]").forEach(function (form) {
       setupEnquiryForm(form);
     });
   }
 
+  let activeRevealObserver = null;
+  let activeRevealScrollFn = null;
+
   // Subtle Fade-Up Scroll Reveals (Respecting prefers-reduced-motion)
   function initScrollReveal() {
+    if (activeRevealObserver) {
+      activeRevealObserver.disconnect();
+      activeRevealObserver = null;
+    }
+    if (activeRevealScrollFn) {
+      window.removeEventListener("scroll", activeRevealScrollFn);
+      activeRevealScrollFn = null;
+    }
+
     const items = document.querySelectorAll(".reveal");
     if (!items.length) return;
 
@@ -2741,31 +3358,51 @@
       return;
     }
 
-    const observer = new IntersectionObserver(
+    function revealVisibleItems() {
+      const viewportLimit = (window.innerHeight || 800) * 1.15;
+      let anyRemaining = false;
+      items.forEach(function (el) {
+        if (el.classList.contains("is-visible")) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= viewportLimit) {
+          el.classList.add("is-visible");
+          if (activeRevealObserver) activeRevealObserver.unobserve(el);
+        } else {
+          anyRemaining = true;
+        }
+      });
+      if (!anyRemaining && activeRevealScrollFn) {
+        window.removeEventListener("scroll", activeRevealScrollFn);
+        activeRevealScrollFn = null;
+      }
+    }
+
+    activeRevealObserver = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
+            if (activeRevealObserver) activeRevealObserver.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.01, rootMargin: "80px 0px 80px 0px" }
     );
 
     items.forEach(function (el) {
-      observer.observe(el);
+      if (!el.classList.contains("is-visible") && activeRevealObserver) {
+        activeRevealObserver.observe(el);
+      }
     });
+    revealVisibleItems();
+
+    activeRevealScrollFn = revealVisibleItems;
+    window.addEventListener("scroll", activeRevealScrollFn, { passive: true });
   }
 
-  // Initialize on DOM Ready
-  document.addEventListener("DOMContentLoaded", function () {
+  function renderPageContent() {
     syncCanonicalAndSeoUrls();
     injectLocalBusinessSchema();
-    initThreadProgress();
-    renderHeader();
-    renderFooter();
-    renderFloatingActions();
     populateCommonBindings();
     renderProcessSteps();
 
@@ -2798,7 +3435,312 @@
     initCustomOrdersPage();
     initReviewsPage();
     initContactHoursAndAddress();
-    initEnquiryForms();
+    initPageEnquiryForms();
     initScrollReveal();
-  });
+
+    if (updateThreadProgressFn) updateThreadProgressFn();
+  }
+
+  function cleanupPageMedia() {
+    if (cleanupSiteVideoBg) {
+      cleanupSiteVideoBg();
+      cleanupSiteVideoBg = null;
+    }
+    if (cleanupVideoBands) {
+      cleanupVideoBands();
+      cleanupVideoBands = null;
+    }
+    if (activeRevealObserver) {
+      activeRevealObserver.disconnect();
+      activeRevealObserver = null;
+    }
+    if (activeRevealScrollFn) {
+      window.removeEventListener("scroll", activeRevealScrollFn);
+      activeRevealScrollFn = null;
+    }
+  }
+
+  // Instant Client-Side Page Transitions & Smart Hover/Idle Prefetching
+  function initFastNavigation() {
+    if (!window.history || typeof window.history.pushState !== "function" || typeof window.DOMParser !== "function") {
+      return;
+    }
+
+    const pageCache = new Map();
+    const pendingPrefetches = new Map();
+    let activeNavAbort = null;
+
+    function canonicalUrlKey(urlObj) {
+      let p = urlObj.pathname || "/";
+      if (p === "/" || p === "") p = "/index.html";
+      return urlObj.origin + p;
+    }
+
+    function parsePageHtml(htmlText) {
+      const doc = new DOMParser().parseFromString(htmlText, "text/html");
+      const newMain = doc.getElementById("main-content");
+      if (!newMain || !doc.body) return null;
+      return {
+        title: doc.title || DATA.businessName,
+        page: doc.body.getAttribute("data-page") || "home",
+        mainHtml: newMain.innerHTML
+      };
+    }
+
+    function seedCurrentPageInCache() {
+      const mainEl = document.getElementById("main-content");
+      if (!mainEl) return;
+      try {
+        const key = canonicalUrlKey(new URL(window.location.href));
+        pageCache.set(key, {
+          title: document.title,
+          page: document.body.getAttribute("data-page") || "home",
+          mainHtml: mainEl.innerHTML
+        });
+      } catch (_err) {}
+    }
+
+    function resolveInternalUrl(anchor) {
+      if (!anchor || anchor.tagName !== "A") return null;
+      if (anchor.hasAttribute("download")) return null;
+      const targetAttr = anchor.getAttribute("target");
+      if (targetAttr && targetAttr !== "_self") return null;
+      const rawHref = anchor.getAttribute("href") || "";
+      if (!rawHref || rawHref.charAt(0) === "#" || /^(mailto:|tel:|javascript:)/i.test(rawHref)) {
+        return null;
+      }
+
+      let parsed;
+      try {
+        parsed = new URL(anchor.href, window.location.href);
+      } catch (_err) {
+        return null;
+      }
+      if (parsed.origin !== window.location.origin) return null;
+      const path = parsed.pathname || "/";
+      if (path !== "/" && !/\.html$/i.test(path)) return null;
+      return parsed;
+    }
+
+    function prefetchUrl(urlObj) {
+      const key = canonicalUrlKey(urlObj);
+      if (pageCache.has(key) || pendingPrefetches.has(key)) return;
+
+      const req = fetch(urlObj.pathname + urlObj.search, {
+        credentials: "same-origin"
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(function (html) {
+          const parsed = parsePageHtml(html);
+          if (parsed) pageCache.set(key, parsed);
+          return parsed;
+        })
+        .catch(function () {
+          return null;
+        })
+        .finally(function () {
+          pendingPrefetches.delete(key);
+        });
+
+      pendingPrefetches.set(key, req);
+    }
+
+    function closeOpenOverlays() {
+      if (closeMobileDrawerFn) closeMobileDrawerFn(false);
+      const enquiryModal = document.getElementById("enquiry-modal");
+      if (enquiryModal && enquiryModal.classList.contains("is-open")) {
+        enquiryModal.classList.remove("is-open");
+        enquiryModal.setAttribute("aria-hidden", "true");
+      }
+      const callModal = document.getElementById("call-chooser-modal");
+      if (callModal && callModal.classList.contains("is-open")) {
+        callModal.classList.remove("is-open");
+        callModal.setAttribute("aria-hidden", "true");
+      }
+      const lb = document.getElementById("lookbook-lightbox");
+      if (lb && lb.classList.contains("is-open")) {
+        lb.classList.remove("is-open");
+        lb.setAttribute("aria-hidden", "true");
+      }
+      document.body.style.overflow = "";
+    }
+
+    function applyPageData(pageData, targetUrlObj, pushHistory) {
+      const mainEl = document.getElementById("main-content");
+      if (!mainEl || !pageData) {
+        window.location.href = targetUrlObj.href;
+        return;
+      }
+
+      closeOpenOverlays();
+      cleanupPageMedia();
+
+      document.title = pageData.title;
+      document.body.setAttribute("data-page", pageData.page);
+      mainEl.innerHTML = pageData.mainHtml;
+
+      if (pushHistory) {
+        window.history.pushState({ href: targetUrlObj.href }, "", targetUrlObj.href);
+      }
+
+      updateNavActiveState(pageData.page);
+
+      if (targetUrlObj.hash) {
+        const targetId = targetUrlObj.hash.slice(1);
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: "auto" });
+        } else {
+          window.scrollTo(0, 0);
+        }
+      } else {
+        window.scrollTo(0, 0);
+      }
+
+      renderPageContent();
+    }
+
+    function navigateTo(targetUrlObj, pushHistory) {
+      const key = canonicalUrlKey(targetUrlObj);
+      const cached = pageCache.get(key);
+      if (cached) {
+        applyPageData(cached, targetUrlObj, pushHistory);
+        return;
+      }
+
+      if (activeNavAbort) {
+        activeNavAbort.abort();
+      }
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      activeNavAbort = controller;
+
+      const existingPromise = pendingPrefetches.get(key);
+      const fetchPromise = existingPromise
+        ? existingPromise
+        : fetch(targetUrlObj.pathname + targetUrlObj.search, {
+            credentials: "same-origin",
+            signal: controller ? controller.signal : undefined
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.text();
+            })
+            .then(function (html) {
+              const parsed = parsePageHtml(html);
+              if (parsed) pageCache.set(key, parsed);
+              return parsed;
+            });
+
+      fetchPromise
+        .then(function (pageData) {
+          if (controller && controller.signal.aborted) return;
+          if (!pageData) {
+            window.location.href = targetUrlObj.href;
+            return;
+          }
+          applyPageData(pageData, targetUrlObj, pushHistory);
+        })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          window.location.href = targetUrlObj.href;
+        });
+    }
+
+    seedCurrentPageInCache();
+
+    // Prefetch immediately on hover, focus, or touch start
+    ["pointerenter", "focusin", "touchstart"].forEach(function (evtName) {
+      document.addEventListener(
+        evtName,
+        function (e) {
+          const anchor = e.target && e.target.closest ? e.target.closest("a") : null;
+          const urlObj = resolveInternalUrl(anchor);
+          if (urlObj) prefetchUrl(urlObj);
+        },
+        { capture: true, passive: true }
+      );
+    });
+
+    // Intercept clicks on internal site links for instant 0ms swaps
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const anchor = e.target && e.target.closest ? e.target.closest("a") : null;
+      const urlObj = resolveInternalUrl(anchor);
+      if (!urlObj) return;
+
+      const currentUrl = new URL(window.location.href);
+      if (canonicalUrlKey(urlObj) === canonicalUrlKey(currentUrl)) {
+        if (urlObj.hash) {
+          return;
+        }
+        e.preventDefault();
+        closeOpenOverlays();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      e.preventDefault();
+      navigateTo(urlObj, true);
+    });
+
+    window.addEventListener("popstate", function () {
+      try {
+        const target = new URL(window.location.href);
+        navigateTo(target, false);
+      } catch (_err) {
+        window.location.reload();
+      }
+    });
+
+    window.addEventListener("pagehide", cleanupPageMedia);
+
+    // Quietly pre-warm primary nav pages during browser idle time
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const saveData = Boolean(conn && conn.saveData);
+    const slowNet = Boolean(conn && (conn.effectiveType === "slow-2g" || conn.effectiveType === "2g"));
+    if (!saveData && !slowNet) {
+      const scheduleIdle = window.requestIdleCallback || function (cb) {
+        return window.setTimeout(cb, 650);
+      };
+      scheduleIdle(function () {
+        const queue = NAV_ITEMS.map(function (item) {
+          return item.href;
+        });
+        function pumpNext() {
+          if (!queue.length) return;
+          const nextHref = queue.shift();
+          try {
+            const urlObj = new URL(nextHref, window.location.href);
+            prefetchUrl(urlObj);
+          } catch (_err) {}
+          if (queue.length) {
+            window.setTimeout(pumpNext, 120);
+          }
+        }
+        pumpNext();
+      });
+    }
+  }
+
+  // Initialize on DOM Ready
+  function bootstrapSite() {
+    initThreadProgress();
+    renderHeader();
+    renderFooter();
+    renderFloatingActions();
+    initEnquiryModal();
+    renderPageContent();
+    initFastNavigation();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootstrapSite);
+  } else {
+    bootstrapSite();
+  }
 })();

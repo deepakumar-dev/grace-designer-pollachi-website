@@ -424,7 +424,7 @@ p:last-child {
   flex: 0 1 auto;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(0.75rem, 1.25vw, 1.5rem);
+  gap: clamp(0.65rem, 1.1vw, 1.4rem);
   margin-left: auto;
 }
 
@@ -900,6 +900,10 @@ body[data-page="gallery"] .site-video-bg__poster,
   object-position: center 45%;
 }
 
+body[data-page="about"] .site-video-bg__poster {
+  object-position: center 22%;
+}
+
 .site-video-bg__media {
   z-index: 1;
   opacity: 1;
@@ -1196,6 +1200,12 @@ body[data-page="gallery"] .site-video-bg__poster,
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 420ms var(--ease-boutique);
+}
+
+.service-card:hover .photo-slot img,
+.lookbook-tile:hover .photo-slot img {
+  transform: scale(1.03);
 }
 
 .photo-slot--owner img {
@@ -1643,13 +1653,8 @@ body[data-page="gallery"] .site-video-bg__poster,
 @media (min-width: 900px) {
   .lookbook-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
     align-items: start;
-  }
-}
-
-@media (min-width: 1200px) {
-  .lookbook-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -1805,6 +1810,14 @@ body[data-page="gallery"] .site-video-bg__poster,
   justify-content: space-between;
   gap: 0.75rem;
   margin-top: 0.9rem;
+}
+
+.lightbox__footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-gold-subtle);
 }
 
 @media (max-width: 600px) {
@@ -2515,6 +2528,18 @@ textarea.form-control {
   background: var(--color-error-bg);
   color: var(--color-error-text);
   border: 1px solid var(--color-error-border);
+}
+
+.form-status__text {
+  margin: 0;
+  color: inherit;
+}
+
+.form-status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
 }
 
 .btn-spinner {
