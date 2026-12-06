@@ -3400,6 +3400,87 @@
     window.addEventListener("scroll", activeRevealScrollFn, { passive: true });
   }
 
+  function initOffersCartoon() {
+    const stage = document.getElementById("offer-cartoon-stage");
+    if (!stage || stage.dataset.bound === "1") return;
+    stage.dataset.bound = "1";
+
+    const trigger = document.getElementById("offer-cartoon-trigger");
+    const emojiEl = document.getElementById("offer-cartoon-emoji");
+    const textEl = document.getElementById("offer-cartoon-text");
+    const sparklesHost = document.getElementById("offer-cartoon-sparkles");
+    const moodBtns = stage.querySelectorAll("[data-offer-mood]");
+
+    const MOOD_CONTENT = {
+      festival: {
+        emoji: "🪔",
+        text: "Diwali, Pongal, or family celebrations coming up? Book early — normal stitching takes ~2 days and custom festive work about 1 week!"
+      },
+      bridal: {
+        emoji: "👰",
+        text: "Bridal trousseau planning! Ask about custom bridal blouses, silk tassels, and full Aari embroidery tailored right in Pollachi."
+      },
+      aari: {
+        emoji: "🪡",
+        text: "Handcrafted Aari & machine embroidery finished with neat lining, beadwork, and comfortable fit — tap Send Email Enquiry below to check slots!"
+      },
+      surprise: {
+        emoji: "🎉",
+        text: "Yay! Walk-ins are welcome daily (Mon–Sat 8:30 AM–8:00 PM, Sun 2:00–7:00 PM) with no appointment needed — come say hello!"
+      }
+    };
+
+    const TAP_SPARKLES = ["✨", "🌸", "🪡", "🪔", "💛", "🎉"];
+    const moodKeys = ["festival", "bridal", "aari", "surprise"];
+    let tapIdx = 0;
+
+    function burstSparkles() {
+      if (!sparklesHost) return;
+      sparklesHost.innerHTML = "";
+      for (let i = 0; i < 6; i += 1) {
+        const span = document.createElement("span");
+        span.className = "offer-cartoon-sparkle";
+        span.textContent = TAP_SPARKLES[(tapIdx + i) % TAP_SPARKLES.length];
+        const angle = (Math.PI * 2 * i) / 6;
+        const dist = 46 + (i % 2) * 14;
+        span.style.setProperty("--sx", Math.round(Math.cos(angle) * dist) + "px");
+        span.style.setProperty("--sy", Math.round(Math.sin(angle) * dist - 14) + "px");
+        sparklesHost.appendChild(span);
+      }
+      if (trigger) {
+        trigger.classList.remove("is-bouncing");
+        void trigger.offsetWidth;
+        trigger.classList.add("is-bouncing");
+      }
+    }
+
+    function applyMood(moodKey) {
+      const data = MOOD_CONTENT[moodKey] || MOOD_CONTENT.festival;
+      stage.setAttribute("data-mood", moodKey);
+      if (emojiEl) emojiEl.textContent = data.emoji;
+      if (textEl) textEl.textContent = data.text;
+      moodBtns.forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-offer-mood") === moodKey ? "true" : "false");
+      });
+      burstSparkles();
+    }
+
+    if (trigger) {
+      trigger.addEventListener("click", function () {
+        tapIdx = (tapIdx + 1) % moodKeys.length;
+        applyMood(moodKeys[tapIdx]);
+      });
+    }
+
+    moodBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const mood = btn.getAttribute("data-offer-mood") || "festival";
+        tapIdx = Math.max(0, moodKeys.indexOf(mood));
+        applyMood(mood);
+      });
+    });
+  }
+
   function renderPageContent() {
     syncCanonicalAndSeoUrls();
     injectLocalBusinessSchema();
@@ -3434,6 +3515,7 @@
     initLookbook();
     initCustomOrdersPage();
     initReviewsPage();
+    initOffersCartoon();
     initContactHoursAndAddress();
     initPageEnquiryForms();
     initScrollReveal();

@@ -96,8 +96,12 @@ a:hover {
 }
 
 a,
-button {
+button,
+input,
+select,
+textarea {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button {
@@ -1590,10 +1594,11 @@ body[data-page="about"] .site-video-bg__poster {
   flex-wrap: nowrap;
   overflow-x: auto;
   justify-content: flex-start;
+  scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   gap: 0.5rem;
-  padding-bottom: 0.25rem;
+  padding: 0.1rem 2px 0.35rem;
   margin-bottom: 1.5rem;
 }
 
@@ -1623,6 +1628,7 @@ body[data-page="about"] .site-video-bg__poster {
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
+  scroll-snap-align: start;
   transition: all var(--transition-fast) ease;
 }
 
@@ -1828,16 +1834,18 @@ body[data-page="about"] .site-video-bg__poster {
   .lightbox__dialog {
     padding: 0.9rem;
     max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
   }
 
   .lightbox__stage {
-    max-height: 58dvh;
+    max-height: 56dvh;
   }
 
   .lightbox__stage img {
-    max-height: 58dvh;
+    max-height: 56dvh;
   }
 
   .lightbox__controls .btn {
@@ -2542,6 +2550,18 @@ textarea.form-control {
   margin-top: 0.75rem;
 }
 
+@media (max-width: 520px) {
+  .form-status__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-status__actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
 .btn-spinner {
   display: inline-block;
   width: 0.95em;
@@ -3183,6 +3203,311 @@ textarea.form-control {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Offers Interactive Cartoon Mascot
+   ========================================================================== */
+.offer-cartoon-section {
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.offer-cartoon-card {
+  max-width: 820px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--color-gold-line);
+  border-radius: var(--radius-band);
+  padding: clamp(1.15rem, 3vw, 1.75rem);
+  box-shadow: var(--shadow-soft);
+}
+
+@media (min-width: 720px) {
+  .offer-cartoon-card {
+    grid-template-columns: 185px minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+.offer-cartoon-stage {
+  display: flex;
+  justify-content: center;
+}
+
+.offer-cartoon-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-card);
+  transition: transform 220ms var(--ease-boutique);
+}
+
+.offer-cartoon-btn:hover {
+  transform: translateY(-3px);
+}
+
+.offer-cartoon-btn:active {
+  transform: scale(0.95);
+}
+
+.offer-cartoon-svg {
+  display: block;
+  width: 148px;
+  height: 148px;
+  animation: mascot-float 3.6s ease-in-out infinite;
+}
+
+.offer-cartoon-btn.is-bouncing .offer-cartoon-svg {
+  animation: mascot-bounce 520ms var(--ease-boutique);
+}
+
+.offer-cartoon-arm {
+  transform-origin: 54px 118px;
+  animation: mascot-wave 2.8s ease-in-out infinite;
+}
+
+.offer-cartoon-btn.is-bouncing .offer-cartoon-arm {
+  animation: mascot-wave 380ms ease-in-out 2;
+}
+
+.offer-cartoon-eyes {
+  transform-origin: 90px 72px;
+  animation: mascot-blink 4.5s infinite;
+}
+
+.offer-cartoon-hint {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-blush);
+  border: 1px solid var(--color-gold-line);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.offer-cartoon-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.offer-cartoon-sparkle {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  font-size: 1.2rem;
+  animation: sparkle-pop 750ms ease-out forwards;
+}
+
+.offer-cartoon-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.offer-cartoon-speech {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  background: var(--bg-blush-soft);
+  border: 1px solid var(--color-gold-subtle);
+  border-radius: var(--radius-card);
+}
+
+.offer-cartoon-speech__emoji {
+  font-size: 1.55rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.offer-cartoon-speech p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--color-heading);
+  font-weight: 500;
+}
+
+.offer-cartoon-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@keyframes mascot-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes mascot-bounce {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  35% {
+    transform: scale(1.07) translateY(-10px) rotate(-3deg);
+  }
+  70% {
+    transform: scale(0.98) translateY(2px) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes mascot-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes mascot-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes sparkle-pop {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, -42px))) scale(1.25);
+  }
+}
+
+/* ==========================================================================
+   Comprehensive Mobile Ergonomics & Small-Screen Polish
+   ========================================================================== */
+@media (max-width: 520px) {
+  .info-card .btn-group,
+  .blush-box .btn-group,
+  .prose-center .btn-group,
+  .page-hero .btn-group {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .info-card .btn-group .btn,
+  .blush-box .btn-group .btn,
+  .prose-center .btn-group .btn,
+  .page-hero .btn-group .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .class-track-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+
+  .class-track-item .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .offer-cartoon-card {
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .offer-cartoon-svg {
+    width: 128px;
+    height: 128px;
+  }
+
+  .offer-cartoon-speech {
+    text-align: left;
+    padding: 0.85rem 0.95rem;
+  }
+
+  .offer-cartoon-speech p {
+    font-size: 0.92rem;
+  }
+
+  .offer-cartoon-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .offer-cartoon-controls .filter-btn {
+    width: 100%;
+    padding: 0.45rem 0.55rem;
+    font-size: 0.84rem;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .location-pill-card--main {
+    padding: 1.1rem 1rem;
+  }
+
+  .hours-table th,
+  .hours-table td {
+    padding: 0.65rem 0.5rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .lookbook-grid {
+    gap: 0.6rem;
+  }
+
+  .lookbook-tile__overlay {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .lookbook-tile__title {
+    font-size: 0.84rem;
+    line-height: 1.22;
+  }
+
+  .hero {
+    gap: 0.85rem;
+  }
+
+  .fab-wa,
+  .fab-call {
+    min-height: 44px;
+    padding: 0.52rem 0.9rem;
+    font-size: 0.85rem;
+  }
+
+  .fab-wa {
+    right: 10px;
+  }
+
+  .fab-call {
+    left: 10px;
   }
 }
 

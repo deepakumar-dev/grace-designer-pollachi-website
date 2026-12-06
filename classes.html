@@ -89,74 +89,30 @@
           <h2 id="class-enquiry-heading">Ask About <em>Upcoming Batches</em></h2>
           <div class="section-head__rule" aria-hidden="true"></div>
           <p class="section-head__subtitle">
-            Send your class email enquiry below and our team will contact you shortly.
+            Tap below to open the class enquiry form and share whether you want beginner, advanced, Chudidhar, or blouse stitching classes.
           </p>
         </div>
 
-        <div class="info-card" style="max-width:780px;margin-inline:auto;">
-          <form class="enquiry-form" data-enquiry-form data-default-type="Tailoring class" data-default-service="Beginners tailoring foundations" novalidate>
-            <input type="text" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-            <div class="form-field">
-              <label class="form-label" for="class-name">Your Name *</label>
-              <input class="form-control" id="class-name" name="name" type="text" required autocomplete="name" placeholder="Enter your full name">
-              <span class="form-error" data-error-for="name" role="alert"></span>
-            </div>
-
-            <div class="form-grid form-grid--2">
-              <div class="form-field">
-                <label class="form-label" for="class-email">Email Address *</label>
-                <input class="form-control" id="class-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
-                <span class="form-error" data-error-for="email" role="alert"></span>
-              </div>
-
-              <div class="form-field">
-                <label class="form-label" for="class-phone">Mobile Number (10 digits) *</label>
-                <input class="form-control tabular-nums" id="class-phone" name="phone" type="tel" inputmode="numeric" required autocomplete="tel" placeholder="10-digit mobile number">
-                <span class="form-error" data-error-for="phone" role="alert"></span>
-              </div>
-            </div>
-
-            <div class="form-grid form-grid--2">
-              <div class="form-field">
-                <label class="form-label" for="class-type">Enquiry Type</label>
-                <select class="form-control" id="class-type" name="enquiry_type">
-                  <option value="Tailoring class">Tailoring class</option>
-                  <option value="Stitching order">Stitching order</option>
-                  <option value="Shop / boutique purchase">Shop / boutique purchase</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label class="form-label" for="class-service">Class or Service</label>
-                <select class="form-control" id="class-service" name="service"></select>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="class-time">Preferred Time to Call</label>
-              <select class="form-control" id="class-time" name="preferred_time">
-                <option value="Anytime (8:30 AM – 8:00 PM)">Anytime (8:30 AM – 8:00 PM)</option>
-                <option value="Morning (8:30 AM – 12:30 PM)">Morning (8:30 AM – 12:30 PM)</option>
-                <option value="Afternoon (12:30 PM – 4:30 PM)">Afternoon (12:30 PM – 4:30 PM)</option>
-                <option value="Evening (4:30 PM – 8:00 PM)">Evening (4:30 PM – 8:00 PM)</option>
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="class-message">Message *</label>
-              <textarea class="form-control" id="class-message" name="message" required placeholder="Tell us whether you are looking for beginner, advanced, Chudidhar, or blouse stitching classes."></textarea>
-              <span class="form-error" data-error-for="message" role="alert"></span>
-            </div>
-
-            <div class="form-status is-hidden" data-form-status aria-live="polite"></div>
-
-            <div class="btn-group">
-              <button type="submit" class="btn btn--primary">Send Email Enquiry</button>
-              <a href="#" class="btn btn--secondary" target="_blank" rel="noopener noreferrer" data-form-whatsapp-backup>Send this on WhatsApp instead</a>
-            </div>
-          </form>
+        <div class="info-card prose-center reveal is-visible" style="max-width:680px;margin-inline:auto;text-align:center;">
+          <p style="color:var(--color-text-muted);margin-bottom:1.35rem;">
+            Send your name, mobile number, and preferred batch timing — Mrs. Mariya B&rsquo;s studio will call or email you back with upcoming batch availability and fees.
+          </p>
+          <div class="btn-group" style="justify-content:center;">
+            <button
+              type="button"
+              class="btn btn--primary"
+              data-open-enquiry-modal="1"
+              data-enquiry-type="Tailoring class"
+              data-enquiry-service="Beginners tailoring foundations"
+              data-enquiry-message="Hi, I would like to know about upcoming tailoring class batches, timings, and fees."
+            >Open Class Enquiry Form</button>
+            <a
+              href="#"
+              class="btn btn--secondary"
+              data-wa-link
+              data-wa-message="Hello Grace Designer Pollachi, I would like to ask about upcoming tailoring class batches, timings, and fees."
+            >Enquire on WhatsApp</a>
+          </div>
         </div>
       </div>
     </section>
