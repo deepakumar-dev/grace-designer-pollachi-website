@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ais-pre-ocnoq74bapp73l2asmpvx6-716016613484.asia-northeast1.run.app/sitemap.xml
+Sitemap: https://grace-designer-pollachi.gracedesignerpollachi401.workers.dev/sitemap.xml
